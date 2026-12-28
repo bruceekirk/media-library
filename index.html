@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media library</title>
+<meta name="claude:search" content="Media library is a plain personal tracker that keeps films, TV shows and books in one sortable table. It has two modes. Inventory holds a library of what you have seen, read or own, a queue of what is next, and named lists,. Diary holds the dated log and stats. You click a column heading to sort. You can log and edit entries and import Letterboxd, Goodreads and Serializd exports.">
+<style>
+/* Layout idea: one plain full-width table; click a column heading to sort. No decoration. */
+:root {
+  --series: #257de0;
+  --bg: #ffffff; --ink: #151515; --muted: #666a70; --line: #dcdfe3; --hover: #f3f5f7; --accent: #1f55c8; --on-accent: #ffffff;
+  --film: #3f66c9; --tv: #b5741d; --book: #2c8660;
+  --body: system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { color-scheme: dark; --bg: #131416; --ink: #e8e9eb; --muted: #9a9fa6; --line: #2e3136; --hover: #1c1e22; --accent: #7ea6ff; --on-accent: #0d1220; --series: #338ced; --film: #7f9df0; --tv: #dba152; --book: #62bf93; }
+}
+:root[data-theme="dark"] { color-scheme: dark; --bg: #131416; --ink: #e8e9eb; --muted: #9a9fa6; --line: #2e3136; --hover: #1c1e22; --accent: #7ea6ff; --on-accent: #0d1220; --series: #338ced; --film: #7f9df0; --tv: #dba152; --book: #62bf93; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font: 400 14px/1.45 var(--body); }
+button, input, select, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wrap { padding: 0 16px 48px; }
+
+header.top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 14px 0 10px; }
+h1 { font-size: 18px; font-weight: 600; margin: 0; }
+#tally { color: var(--muted); font-size: 13px; }
+nav.modes { display: flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+nav.modes a { padding: 4px 14px; text-decoration: none; color: var(--muted); }
+nav.modes a[aria-current="page"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg[hidden] { display: none; }
+.seg button { font: inherit; border: 0; background: var(--bg); color: var(--muted); padding: 5px 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--bg); font-weight: 600; }
+.filters { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px 14px; align-items: end; padding: 10px 0 14px; border-top: 1px solid var(--line); }
+.filters .check { padding-bottom: 7px; color: var(--ink); }
+.filters .btn { justify-self: start; }
+#totop { position: fixed; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; gap: 12px; padding: 8px 16px; font: inherit; font-weight: 600; text-align: left; color: var(--ink); background: var(--bg); border: 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+#totop[hidden] { display: none; }
+#totop span:last-child { color: var(--muted); font-weight: 400; white-space: nowrap; }
+#totop span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+header.top h1 { cursor: pointer; }
+.dlg h3.sub { font-size: 14px; margin: 6px 0 0; padding-top: 12px; border-top: 1px solid var(--line); }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.exp { display: flex; flex-wrap: wrap; gap: 8px; }
+.check { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); font-size: 13px; }
+tr.grp td { font-weight: 600; cursor: pointer; padding-top: 12px; padding-bottom: 12px; background: var(--bg); color: var(--ink); font-size: 15px; }
+tbody tr.grp:hover { background: var(--bg); }
+tbody tr.grp { cursor: pointer; }
+nav.views { display: flex; gap: 14px; padding: 2px 0 8px; }
+nav.views a { color: var(--muted); text-decoration: none; padding: 2px 0; border-bottom: 2px solid transparent; }
+nav.views a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); font-weight: 600; }
+.actions { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.sync { color: var(--muted); font-size: 12px; }
+.btn { border: 1px solid var(--line); background: var(--bg); padding: 5px 12px; border-radius: 4px; cursor: pointer; }
+.btn:hover { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.btn.danger { color: #c0392b; }
+
+.tools { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 6px 0 10px; }
+.tools select, .tools input { background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 5px 8px; }
+.tools input[type="search"] { flex: 1 1 180px; min-width: 0; max-width: 320px; }
+.count { color: var(--muted); font-size: 13px; margin-left: auto; font-variant-numeric: tabular-nums; }
+
+.scroll { overflow-x: auto; border-top: 1px solid var(--line); }
+table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 5px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { position: sticky; top: 0; background: var(--bg); font-weight: 600; white-space: nowrap; padding: 0; }
+th button { all: unset; box-sizing: border-box; cursor: pointer; display: block; width: 100%; padding: 7px 10px; }
+th button:hover { background: var(--hover); }
+th button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+th[aria-sort] button { color: var(--accent); }
+th .arrow { display: inline-block; width: 1em; text-align: center; }
+td.num, th.num button { text-align: right; }
+td.nowrap { white-space: nowrap; }
+td.ttl { font-weight: 500; min-width: 200px; }
+td.lists { min-width: 180px; max-width: 320px; font-size: 13px; }
+td.notes { color: var(--muted); max-width: 380px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+tbody tr { cursor: pointer; }
+tbody tr:hover { background: var(--hover); }
+.empty { padding: 32px 0; color: var(--muted); }
+.more { padding: 14px 0; }
+
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 28px 40px; padding-top: 8px; align-items: start; }
+.stats section { overflow-x: auto; min-width: 0; }
+.facts { margin: 0; border-top: 1px solid var(--line); }
+.facts div { display: flex; justify-content: space-between; gap: 16px; padding: 6px 2px; border-bottom: 1px solid var(--line); }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chart { display: flex; align-items: flex-end; gap: 3px; padding-top: 4px; }
+.chart .col { flex: 1 1 0; min-width: 0; position: relative; outline-offset: 2px; }
+.chart .plot { height: 158px; padding-top: 18px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; border-bottom: 1px solid var(--line); }
+.chart .bar { display: block; flex: none; width: 100%; max-width: 26px; background: var(--series); border-radius: 4px 4px 0 0; }
+.chart .val { flex: none; font-size: 12px; font-weight: 600; font-variant-numeric: tabular-nums; margin-bottom: 2px; }
+.chart .lab { text-align: center; font-size: 11px; color: var(--muted); padding-top: 3px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chart .tip { display: none; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); z-index: 2; background: var(--ink); color: var(--bg); font-size: 12px; padding: 3px 8px; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+.chart .col.first .tip { left: 0; transform: none; }
+.chart .col.last .tip { left: auto; right: 0; transform: none; }
+.chart .col:hover .tip, .chart .col:focus .tip { display: block; }
+.chart .col:hover .bar, .chart .col:focus .bar { filter: brightness(1.15); }
+.stats details { margin-top: 6px; }
+.stats summary { color: var(--muted); font-size: 12px; cursor: pointer; }
+.stats details table { margin-top: 4px; }
+.hbars { border-top: 1px solid var(--line); }
+.hrow { display: grid; grid-template-columns: minmax(0, 42%) 1fr auto; gap: 10px; align-items: center; padding: 5px 2px; border-bottom: 1px solid var(--line); }
+.hlab { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.htrack { display: block; height: 12px; }
+.htrack .bar { display: block; height: 100%; min-width: 2px; background: var(--series); border-radius: 0 4px 4px 0; }
+.hval { font-weight: 600; font-variant-numeric: tabular-nums; min-width: 3ch; text-align: right; }
+.stats .note { margin-top: 6px; font-size: 12px; }
+.stats td:first-child { white-space: normal; }
+.msort { display: none; }
+.stats h2 { font-size: 14px; font-weight: 600; margin: 0 0 6px; }
+.stats table { width: 100%; }
+.stats th, .stats td { white-space: nowrap; }
+.stats th.num { text-align: right; }
+
+.stats tbody tr { cursor: default; }
+.stats th { position: static; padding: 5px 10px; }
+
+dialog { border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--ink); padding: 0; width: min(600px, calc(100vw - 24px)); max-height: calc(100vh - 24px); }
+dialog::backdrop { background: rgba(0, 0, 0, .45); }
+.dlg { padding: 18px 20px 16px; display: grid; gap: 12px; }
+.dlg h2 { font-size: 17px; font-weight: 600; margin: 0; }
+.dlg .meta { color: var(--muted); font-size: 12px; margin-top: -6px; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px 12px; }
+label.f { display: grid; gap: 2px; font-size: 12px; color: var(--muted); }
+label.f.wide { grid-column: 1 / -1; }
+label.f input, label.f select, label.f textarea { font-size: 14px; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px; width: 100%; min-width: 0; }
+label.f textarea { min-height: 76px; resize: vertical; }
+.logs { font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; max-height: 90px; overflow: auto; font-variant-numeric: tabular-nums; }
+.dlg .foot { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.dlg .foot .sp { margin-left: auto; }
+.note { font-size: 13px; color: var(--muted); margin: 0; }
+#imp-result { font-size: 12.5px; line-height: 1.6; white-space: pre-wrap; margin: 0; font-family: inherit; }
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  .wrap { padding: 0 14px 56px; }
+  header.top { gap: 8px 12px; padding-top: 12px; }
+  h1 { font-size: 20px; flex: 1 1 auto; }
+  #tally { order: 5; flex-basis: 100%; }
+  .actions { margin-left: 0; flex-basis: 100%; order: 6; }
+  .actions .sync { margin-right: auto; }
+  nav.modes { order: 2; }
+  nav.modes a { padding: 7px 16px; }
+  nav.views { gap: 20px; padding: 6px 0 10px; overflow-x: auto; }
+  nav.views a { padding: 6px 0; font-size: 16px; white-space: nowrap; }
+  .btn { padding: 9px 14px; }
+  .tools { gap: 8px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters label.f input, .filters label.f select { font-size: 16px; padding: 9px 10px; }
+  #btn-filters { padding: 9px 14px; font-size: 16px; }
+  .seg { flex: 1 1 100%; }
+  .seg button { flex: 1; padding: 9px 10px; font-size: 16px; }
+  .tools select, .tools input { padding: 9px 10px; font-size: 16px; }
+  .tools select { flex: 1 1 40%; min-width: 0; }
+  .tools input[type="search"] { flex: 1 1 100%; max-width: none; }
+  .count { flex-basis: 100%; margin-left: 0; }
+  .msort { display: flex; gap: 8px; padding-bottom: 10px; }
+  .msort select { flex: 1 1 auto; min-width: 0; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; padding: 9px 10px; font-size: 16px; }
+  .scroll { overflow-x: visible; }
+  table.data thead { display: none; }
+  table.data, table.data tbody { display: block; }
+  table.data tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; padding: 11px 2px; border-bottom: 1px solid var(--line); }
+  table.data td { display: block; border: 0; padding: 0; font-size: 13px; color: var(--muted); text-align: left; white-space: nowrap; }
+  table.data td:empty { display: none; }
+  table.data td.ttl { order: -2; flex: 1 1 100%; min-width: 0; font-size: 16px; font-weight: 600; color: var(--ink); white-space: normal; }
+  table.data td[data-k="rk"] { order: -3; flex: 0 0 auto; font-size: 16px; font-weight: 600; color: var(--muted); }
+  table.data td[data-k="rk"] + td.ttl { flex: 1 1 70%; }
+  table.data td[data-k="rk"]::after { content: "."; }
+  table.data td[data-k="r"] { color: var(--ink); font-weight: 600; }
+  table.data td[data-k="r"]::before { content: "★ "; color: var(--accent); }
+  table.data td[data-k="rw"] { font-size: 0; }
+  table.data td[data-k="rw"]::before { content: "rewatch"; font-size: 13px; }
+  table.data td.notes { order: 9; flex: 1 1 100%; max-width: none; overflow: hidden; text-overflow: ellipsis; }
+  table.data td[data-k="li"] { order: 8; flex: 1 1 100%; max-width: none; min-width: 0; white-space: normal; }
+  table.data td[data-k="li"]::before { content: "Lists: "; }
+  table.data tr.grp td { flex: 1 1 100%; font-size: 16px; padding-top: 10px; color: var(--ink); }
+  table.data td[data-l]::after { content: " " attr(data-l); }
+  table.data td[data-l] { text-align: left; }
+  .stats { gap: 24px; }
+  .stats th, .stats td { padding: 6px 6px; }
+  dialog { width: calc(100vw - 16px); }
+  .dlg { padding: 16px 14px 14px; }
+  label.f input, label.f select, label.f textarea { font-size: 16px; padding: 9px 9px; }
+  .dlg .foot .btn { flex: 1 1 auto; }
+}
+</style>
+</head>
+<body>
+<button type="button" id="totop" hidden aria-label="Back to top"><span id="totop-label"></span><span aria-hidden="true">↑ Top</span></button>
+<div class="wrap">
+  <header class="top">
+    <h1>Media library</h1>
+    <nav class="modes" id="modes" aria-label="Mode">
+      <a href="#library" data-mode="inventory">Inventory</a>
+      <a href="#diary" data-mode="diary">Diary</a>
+    </nav>
+    <span id="tally">Loading…</span>
+    <div class="actions">
+      <span class="sync" id="sync" data-s="connecting">Connecting…</span>
+      <button class="btn" id="btn-signin" type="button">Sign in</button>
+      <button class="btn" id="btn-import" type="button" hidden>Import / export</button>
+      <button class="btn primary" id="btn-add" type="button" hidden>Add entry</button>
+    </div>
+  </header>
+  <nav class="views" id="nav" aria-label="Views">
+    <a href="#library" data-v="library" data-mode="inventory">Library</a>
+    <a href="#queue" data-v="queue" data-mode="inventory">Queue</a>
+    <a href="#lists" data-v="lists" data-mode="inventory">Lists</a>
+    <a href="#diary" data-v="diary" data-mode="diary">Log</a>
+    <a href="#stats" data-v="stats" data-mode="diary">Stats</a>
+  </nav>
+  <div class="tools" id="tools">
+    <div class="seg" id="kinds" role="group" aria-label="Type"><button type="button" data-m="film">Films</button><button type="button" data-m="tv">TV</button><button type="button" data-m="book">Books</button></div>
+    <select id="list" aria-label="List"></select>
+    <select id="med" aria-label="Type">
+      <option value="all">All types</option>
+      <option value="film">Films</option>
+      <option value="tv">TV</option>
+      <option value="book">Books</option>
+    </select>
+    <select id="status" aria-label="Status">
+      <option value="all">Any status</option>
+      <option value="done">Finished</option>
+      <option value="doing">In progress</option>
+      <option value="want">Queued</option>
+      <option value="dropped">Dropped</option>
+    </select>
+    <input type="search" id="q" placeholder="Search" aria-label="Search">
+    <button class="btn" id="btn-filters" type="button" aria-expanded="false" aria-controls="filters">Filters</button>
+    <label class="check" id="wrap-owned"><input type="checkbox" id="owned"> Owned only</label>
+    <span class="count" id="count"></span>
+  </div>
+  <div class="filters" id="filters" hidden>
+    <label class="f">Released from<input type="number" id="ff-y1" inputmode="numeric" min="1880" max="2100" placeholder="Year"></label>
+    <label class="f">Released to<input type="number" id="ff-y2" inputmode="numeric" min="1880" max="2100" placeholder="Year"></label>
+    <label class="f">Rating from<select id="ff-r1"><option value="">Any</option></select></label>
+    <label class="f">Rating to<select id="ff-r2"><option value="">Any</option></select></label>
+    <label class="f">Logged from<input type="date" id="ff-d1"></label>
+    <label class="f">Logged to<input type="date" id="ff-d2"></label>
+    <label class="f">Rated<select id="ff-rated"><option value="">Rated or not</option><option value="rated">Rated only</option><option value="unrated">Unrated only</option></select></label>
+    <label class="f">By<input type="text" id="ff-by" placeholder="Director, creator or author"></label>
+    <label class="f">In list<select id="ff-list"></select></label>
+    <label class="check"><input type="checkbox" id="ff-rev"> Has a review</label>
+    <label class="check"><input type="checkbox" id="ff-rw"> Rewatches only</label>
+    <label class="check"><input type="checkbox" id="ff-liked"> Liked</label>
+    <label class="check"><input type="checkbox" id="ff-own"> Owned</label>
+    <button class="btn" id="ff-clear" type="button">Clear filters</button>
+  </div>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+
+<dialog id="dlg-item" aria-labelledby="dlg-title">
+  <form class="dlg" id="item-form" method="dialog">
+    <h2 id="dlg-title">Add entry</h2>
+    <div class="meta" id="dlg-meta"></div>
+    <div class="grid2">
+      <label class="f wide">Title<input id="f-title" required autocomplete="off"></label>
+      <label class="f">Type<select id="f-med"><option value="film">Film</option><option value="tv">TV</option><option value="book">Book</option></select></label>
+      <label class="f">Status<select id="f-status"><option value="done">Finished</option><option value="doing">In progress</option><option value="want">Queued</option><option value="dropped">Dropped</option></select></label>
+      <label class="f">Director / creator / author<input id="f-creator" autocomplete="off"></label>
+      <label class="f">Year<input id="f-year" inputmode="numeric" autocomplete="off"></label>
+      <label class="f">Rating<select id="f-rating"><option value="">Not rated</option></select></label>
+      <label class="f">Liked<select id="f-liked"><option value="">No</option><option value="1">Yes ♥</option></select></label>
+      <label class="f">Date<input id="f-date" type="date"></label>
+      <label class="f" id="wrap-epw">Episodes seen<input id="f-epw" inputmode="numeric" autocomplete="off"></label>
+      <label class="f" id="wrap-ept">Episodes total<input id="f-ept" inputmode="numeric" autocomplete="off"></label>
+      <label class="f wide">Review<textarea id="f-rev"></textarea></label>
+      <label class="f" hidden>Owned<select id="f-own"><option value="">No</option><option value="1">Yes</option></select></label>
+      <label class="f" hidden>Estimated value ($)<input id="f-val" inputmode="decimal" autocomplete="off"></label>
+      <label class="f wide">Lists (separate with semicolons)<input id="f-lists" autocomplete="off"></label>
+      <label class="f wide">Add to an existing list<select id="f-addlist"></select></label>
+      <label class="f wide">Notes<textarea id="f-notes" style="min-height:48px"></textarea></label>
+    </div>
+    <ul class="logs" id="dlg-logs"></ul>
+    <div class="foot">
+      <button class="btn primary" type="submit" id="f-save">Save</button>
+      <button class="btn" type="button" id="f-cancel">Close</button>
+      <button class="btn danger sp" type="button" id="f-delete">Delete</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-signin" aria-labelledby="si-title">
+  <form class="dlg" id="signin-form" method="dialog">
+    <h2 id="si-title">Sign in to edit</h2>
+    <p class="note">Editing saves to this site's GitHub repository, so it needs a GitHub personal access token that can write to it. The token is kept in this browser only and is sent to GitHub and nowhere else. Anyone without it can read the library but cannot change it.</p>
+    <label class="f">Personal access token<input type="password" id="si-token" required autocomplete="off" spellcheck="false"></label>
+    <div class="grid2">
+      <label class="f">Owner<input id="si-owner" required autocomplete="off" spellcheck="false"></label>
+      <label class="f">Repository<input id="si-repo" required autocomplete="off" spellcheck="false"></label>
+      <label class="f">Branch<input id="si-branch" autocomplete="off" spellcheck="false"></label>
+      <label class="f">Folder, if not the top<input id="si-dir" autocomplete="off" spellcheck="false" placeholder="for example docs"></label>
+    </div>
+    <pre id="si-result"></pre>
+    <div class="foot">
+      <button class="btn primary" type="submit">Sign in</button>
+      <button class="btn" type="button" id="si-cancel">Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-import" aria-labelledby="imp-title">
+  <div class="dlg">
+    <h2 id="imp-title">Import and export</h2>
+    <p class="note">Choose CSV files from a Letterboxd export (diary, ratings, watched, reviews), a Goodreads library export, a Serializd export, or a list with Title, Year, Type and Notes columns. New entries are added and changed ones are updated. Your notes stay.</p>
+    <label class="f">CSV files<input type="file" id="imp-files" accept=".csv,text/csv" multiple></label>
+    <label class="f">Or paste your Serializd stats page<textarea id="imp-paste" placeholder="Copy everything on Serializd's Time Stats Breakdown page and paste it here"></textarea></label>
+    <div><button class="btn primary" type="button" id="imp-run">Import</button></div>
+    <h3 class="sub">Export</h3>
+    <p class="note">Makes a CSV file each service can read. Letterboxd gets one row per watch; Goodreads gets its own export columns; TV uses the same layout as a Serializd export.</p>
+    <div class="grid2">
+      <label class="f">Include<select id="exp-scope"><option value="all">Everything</option><option value="changed">Only entries added or changed here</option></select></label>
+      <label class="f">Deliver as<select id="exp-how"><option value="file">Saved file</option><option value="copy">Copy to clipboard</option></select></label>
+    </div>
+    <label class="check"><input type="checkbox" id="exp-queued"> Include queued books and shows</label>
+    <div class="exp"><button class="btn" type="button" data-export="letterboxd">Films for Letterboxd</button><button class="btn" type="button" data-export="goodreads">Books for Goodreads</button><button class="btn" type="button" data-export="serializd">TV in Serializd layout</button></div>
+    <pre id="imp-result"></pre>
+    <div class="foot">
+      <button class="btn" type="button" id="imp-close">Close</button>
+      <button class="btn sp" type="button" id="imp-export">Copy library as JSON</button>
+    </div>
+  </div>
+</dialog>
+
+<script src="importers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

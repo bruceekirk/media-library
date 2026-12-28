@@ -1,0 +1,877 @@
+[
+ {
+  "added": "2023-01-01",
+  "c": "Tom McCarthy",
+  "d": "2023-03-25",
+  "fmt": "Paperback",
+  "id": "b_101334",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "Novels shaped like something else",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "Novels shaped like something else",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 308,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Remainder",
+  "y": 2005
+ },
+ {
+  "added": "2025-12-06",
+  "c": "Susanna Clarke",
+  "d": "2025-12-28",
+  "fmt": "Paperback",
+  "id": "b_14201",
+  "kl": [
+   "Sci-fi, fantasy and horror",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Sci-fi, fantasy and horror",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 1006,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Jonathan Strange & Mr Norrell",
+  "y": 2004
+ },
+ {
+  "added": "2023-01-15",
+  "c": "David Berman",
+  "d": "2024-01-05",
+  "fmt": "Paperback",
+  "id": "b_160653",
+  "kl": [
+   "Poetry"
+  ],
+  "liked": true,
+  "lists": [
+   "Poetry"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 96,
+  "r": 4,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Actual Air",
+  "y": 1999
+ },
+ {
+  "added": "2025-06-07",
+  "c": "Kyle Seibel",
+  "d": "2025-06-07",
+  "fmt": "Paperback",
+  "id": "b_206012915",
+  "kl": [
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 272,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Hey You Assholes",
+  "y": 2025
+ },
+ {
+  "added": "2023-01-01",
+  "c": "George Saunders",
+  "d": "2023-01-06",
+  "fmt": "Paperback",
+  "id": "b_22093508",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars",
+   "On loan"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars",
+   "On loan"
+  ],
+  "m": "book",
+  "n": "On loan to Carley",
+  "own": true,
+  "pages": 179,
+  "r": 5,
+  "rev": "incredible — Saunders is brilliant. “Isabelle” is perhaps my favorite story although the grim humor of either “The Wavemaker Falters” and “The 400-Pound CEO” makes those tough to beat.",
+  "s": "done",
+  "src": "goodreads",
+  "t": "CivilWarLand in Bad Decline",
+  "y": 1996
+ },
+ {
+  "added": "2024-04-25",
+  "c": "Tadeusz Borowski",
+  "d": "2024-04-29",
+  "fmt": "Paperback",
+  "id": "b_228244",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 180,
+  "r": 5,
+  "rev": "by far the most horrifying thing i have ever read",
+  "s": "done",
+  "src": "goodreads",
+  "t": "This Way for the Gas, Ladies and Gentlemen",
+  "y": 1946
+ },
+ {
+  "added": "2026-10-14",
+  "c": "Ben Lerner",
+  "d": "2026-10-13",
+  "fmt": "Hardcover",
+  "id": "b_231387262",
+  "kl": [
+   "Novels",
+   "Five stars",
+   "On loan"
+  ],
+  "liked": true,
+  "lists": [
+   "Novels",
+   "Five stars",
+   "On loan"
+  ],
+  "m": "book",
+  "n": "On loan to Abby",
+  "own": true,
+  "pages": 144,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Transcription",
+  "y": 2026
+ },
+ {
+  "added": "2025-01-18",
+  "c": "Adrian Tomine",
+  "d": "2025-01-18",
+  "fmt": "Hardcover",
+  "id": "b_23848562",
+  "kl": [
+   "Comics",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Comics",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 128,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Killing and Dying: Stories",
+  "y": 2015
+ },
+ {
+  "added": "2026-10-30",
+  "c": "Arkady Strugatsky",
+  "d": "2026-10-30",
+  "fmt": "Paperback",
+  "id": "b_331256",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard",
+   "Science at the edge of madness",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard",
+   "Science at the edge of madness",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 145,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Roadside Picnic",
+  "y": 1972
+ },
+ {
+  "added": "2024-12-02",
+  "c": "Denis Johnson",
+  "d": "2024-12-02",
+  "fmt": "Hardcover",
+  "id": "b_35135343",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 207,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "The Largesse of the Sea Maiden",
+  "y": 2018
+ },
+ {
+  "added": "2025-10-15",
+  "c": "David Lynch",
+  "d": "2025-10-15",
+  "fmt": "Hardcover",
+  "id": "b_35224286",
+  "kl": [
+   "Media and philosophy",
+   "Books by and about filmmakers",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Media and philosophy",
+   "Books by and about filmmakers",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 496,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Room to Dream",
+  "y": 2018
+ },
+ {
+  "added": "2023-05-06",
+  "c": "Cormac McCarthy",
+  "d": "2023-06-10",
+  "fmt": "Paperback",
+  "id": "b_394535",
+  "kl": [
+   "All-time favorites",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 351,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Blood Meridian, or, the Evening Redness in the West",
+  "y": 1985
+ },
+ {
+  "added": "2025-03-23",
+  "c": "David Mazzucchelli",
+  "d": "2025-03-23",
+  "fmt": "Hardcover",
+  "id": "b_4070095",
+  "kl": [
+   "Comics",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Comics",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 324,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Asterios Polyp",
+  "y": 2009
+ },
+ {
+  "added": "2023-01-07",
+  "c": "Guillermo Lorca",
+  "d": "2023-05-09",
+  "fmt": "Hardcover",
+  "id": "b_44319263",
+  "kl": [
+   "Art",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Art",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 128,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Guillermo Lorca: The Eternal Life",
+  "y": 2019
+ },
+ {
+  "added": "2023-04-02",
+  "c": "Peter Stamm",
+  "d": "2023-04-02",
+  "fmt": "Paperback",
+  "id": "b_46025338",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 125,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "The Sweet Indifference of the World",
+  "y": 2018
+ },
+ {
+  "added": "2023-04-10",
+  "c": "Vikram Paralkar",
+  "d": "2023-04-10",
+  "fmt": "Paperback",
+  "id": "b_52905796",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "Short books that hit hard"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 224,
+  "r": 4.5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Night Theater",
+  "y": 2017
+ },
+ {
+  "added": "2023-09-16",
+  "c": "Richard Deacon",
+  "d": "2023-09-16",
+  "fmt": "Paperback",
+  "id": "b_53274025",
+  "kl": [
+   "Media and philosophy",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "Media and philosophy",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 120,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Richard Deacon: I Wanted to Talk about the Future but I Ended Up Thinking about the Past",
+  "y": 2020
+ },
+ {
+  "added": "2024-03-09",
+  "c": "Peter Stamm",
+  "d": "2024-03-31",
+  "fmt": "Hardcover",
+  "id": "b_58505625",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 208,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "It's Getting Dark: Stories",
+  "y": 2021
+ },
+ {
+  "added": "2024-06-29",
+  "c": "Denis Johnson",
+  "d": "2024-07-07",
+  "fmt": "Mass Market Paperback",
+  "id": "b_608287",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "American rot, rural and suburban",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 160,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "Jesus’ Son",
+  "y": 1992
+ },
+ {
+  "added": "2023-12-09",
+  "c": "Benjamín Labatut",
+  "d": "2023-12-25",
+  "fmt": "Kindle Edition",
+  "id": "b_62069739",
+  "kl": [
+   "All-time favorites",
+   "Short stories",
+   "Short books that hit hard",
+   "Science at the edge of madness",
+   "Latin American dread",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Short stories",
+   "Short books that hit hard",
+   "Science at the edge of madness",
+   "Latin American dread",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 193,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "When We Cease to Understand the World",
+  "y": 2020
+ },
+ {
+  "added": "2026-01-30",
+  "c": "Roberto Bolaño",
+  "d": "2026-02-15",
+  "fmt": "Paperback",
+  "id": "b_63032",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "Latin American dread",
+   "Novels shaped like something else",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "Latin American dread",
+   "Novels shaped like something else",
+   "Five stars"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 1128,
+  "r": 5,
+  "s": "done",
+  "src": "goodreads",
+  "t": "2666",
+  "y": 2004
+ },
+ {
+  "added": "2024-01-28",
+  "c": "Bret Easton Ellis",
+  "d": "2024-03-03",
+  "fmt": "Paperback",
+  "id": "b_9914",
+  "kl": [
+   "All-time favorites",
+   "Novels",
+   "American rot, rural and suburban"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Novels",
+   "American rot, rural and suburban"
+  ],
+  "m": "book",
+  "own": true,
+  "pages": 240,
+  "r": 4,
+  "s": "done",
+  "src": "goodreads",
+  "t": "The Informers",
+  "y": 1994
+ },
+ {
+  "c": "Spike Jonze",
+  "id": "f_adaptation_2002",
+  "kl": [
+   "Missed screenings",
+   "Charlie Kaufman",
+   "Movies about making movies",
+   "Doubles and swapped lives",
+   "Nicolas Cage"
+  ],
+  "lists": [
+   "Missed screenings",
+   "Charlie Kaufman",
+   "Movies about making movies",
+   "Doubles and swapped lives",
+   "Nicolas Cage",
+   "All-time favorites"
+  ],
+  "m": "film",
+  "n": "Booked May 23, 2026; missed",
+  "r": 5,
+  "s": "done",
+  "src": "list",
+  "t": "Adaptation",
+  "y": 2002
+ },
+ {
+  "deleted": true,
+  "id": "f_oceans11_2019"
+ },
+ {
+  "added": "2026-12-26",
+  "c": "Jesse Eisenberg",
+  "d": "2026-12-25",
+  "id": "f_thedebut_2026",
+  "kl": [
+   "2026 top 10"
+  ],
+  "liked": true,
+  "lists": [
+   "2026 top 10"
+  ],
+  "logs": [
+   {
+    "d": "2026-12-25",
+    "r": 4.5,
+    "rw": false
+   }
+  ],
+  "lr": {
+   "2026 top 10": 9
+  },
+  "m": "film",
+  "r": 4.5,
+  "s": "done",
+  "src": "letterboxd",
+  "t": "The Debut",
+  "y": 2026
+ },
+ {
+  "added": "2026-12-28",
+  "c": "Robert Eggers",
+  "d": "2026-12-27",
+  "id": "f_werwulf_2026",
+  "lists": [
+   "Dark Christmas",
+   "Winter misery",
+   "Folk horror",
+   "If 2666 and Blood Meridian were movies"
+  ],
+  "logs": [
+   {
+    "d": "2026-12-27",
+    "r": 2,
+    "rw": false
+   }
+  ],
+  "m": "film",
+  "r": 2,
+  "rev": "eggers unfortunately needs to go to director jail now",
+  "s": "done",
+  "src": "manual",
+  "t": "Werwulf",
+  "y": 2026
+ },
+ {
+  "c": "Nick Antosca",
+  "d": "2026-08-01",
+  "ep": [
+   10,
+   10
+  ],
+  "id": "t_capefear",
+  "liked": true,
+  "logs": [
+   {
+    "d": "2026-08-01",
+    "r": 2,
+    "sn": 1
+   }
+  ],
+  "m": "tv",
+  "mins": 512,
+  "r": 2,
+  "rev": "S1: One of the stupidest things I’ve ever watched. Completely preposterous and baffling, totally loved Javier Bardem’s performance",
+  "s": "done",
+  "src": "serializd",
+  "t": "Cape Fear",
+  "y": 2026
+ },
+ {
+  "c": "Ronald D. Moore, Matt Wolpert & Ben Nedivi",
+  "d": "2026-05-30",
+  "ep": [
+   50,
+   50
+  ],
+  "id": "t_forallmankind",
+  "liked": true,
+  "logs": [
+   {
+    "d": "2026-05-30",
+    "r": 4,
+    "sn": 5
+   }
+  ],
+  "m": "tv",
+  "mins": 3024,
+  "r": 4,
+  "rev": "S5: gettin back to some of the highs of the first two seasons!",
+  "s": "done",
+  "src": "serializd",
+  "t": "For All Mankind",
+  "y": 2019
+ },
+ {
+  "c": "Scott Ryan",
+  "d": "2025-09-13",
+  "ep": [
+   26,
+   26
+  ],
+  "id": "t_mrinbetween",
+  "kl": [
+   "All-time favorites",
+   "Bad at crime, good at television",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "Bad at crime, good at television",
+   "Five stars"
+  ],
+  "logs": [
+   {
+    "d": "2025-08-28",
+    "r": 5,
+    "sn": 1
+   },
+   {
+    "d": "2025-09-06",
+    "r": 5,
+    "sn": 2
+   },
+   {
+    "d": "2025-09-13",
+    "r": 5,
+    "sn": 3
+   }
+  ],
+  "m": "tv",
+  "mins": 696,
+  "r": 5,
+  "rev": "S3: sad to be done with this. ray is such a phenomenal and fully realized character. will watch anything Scott Ryan does",
+  "s": "done",
+  "src": "serializd",
+  "t": "Mr Inbetween",
+  "y": 2018
+ },
+ {
+  "c": "Nick Santora",
+  "d": "2026-09-24",
+  "ep": [
+   8,
+   8
+  ],
+  "id": "t_neagley",
+  "liked": true,
+  "logs": [
+   {
+    "d": "2026-09-24",
+    "r": 3.5,
+    "sn": 1
+   }
+  ],
+  "m": "tv",
+  "mins": 395,
+  "r": 3.5,
+  "rev": "S1: possibly better than reacher!",
+  "s": "done",
+  "src": "serializd",
+  "t": "Neagley",
+  "y": 2026
+ },
+ {
+  "c": "Vince Gilligan",
+  "d": "2025-12-27",
+  "ep": [
+   9,
+   9
+  ],
+  "id": "t_pluribus",
+  "liked": true,
+  "logs": [
+   {
+    "d": "2025-12-27",
+    "r": 4.5,
+    "sn": 1
+   }
+  ],
+  "m": "tv",
+  "mins": 453,
+  "r": 4.5,
+  "s": "done",
+  "src": "serializd",
+  "t": "Pluribus",
+  "y": 2025
+ },
+ {
+  "c": "Will Smith",
+  "d": "2026-10-20",
+  "ep": [
+   36,
+   36
+  ],
+  "id": "t_slowhorses",
+  "kl": [
+   "All-time favorites",
+   "The workplace is hell",
+   "Spies, handlers and people in vans",
+   "Five stars"
+  ],
+  "liked": true,
+  "lists": [
+   "All-time favorites",
+   "The workplace is hell",
+   "Spies, handlers and people in vans",
+   "Five stars"
+  ],
+  "logs": [
+   {
+    "d": "2023-12-21",
+    "r": 5,
+    "sn": 1
+   },
+   {
+    "d": "2023-12-24",
+    "r": 5,
+    "sn": 2
+   },
+   {
+    "d": "2023-12-27",
+    "r": 5,
+    "sn": 3
+   },
+   {
+    "d": "2024-10-14",
+    "r": 5,
+    "sn": 4
+   },
+   {
+    "d": "2025-10-30",
+    "r": 4.5,
+    "sn": 5
+   },
+   {
+    "d": "2026-10-20",
+    "r": 5,
+    "sn": 6
+   }
+  ],
+  "m": "tv",
+  "mins": 1746,
+  "r": 5,
+  "rev": "S6: so ridiculously great every single time",
+  "s": "done",
+  "src": "serializd",
+  "t": "Slow Horses",
+  "y": 2022
+ }
+]
