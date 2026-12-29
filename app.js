@@ -65,6 +65,20 @@
       const e = extras[x.id];
       const y = { ...x };
       if (e) for (const k in e) if (y[k] == null || y[k] === '') y[k] = e[k];
+      // An edit saved before reviews were kept per watch gets them from the baseline, matched by date.
+      const b = base.get(x.id);
+      if (b && b !== x && b.rv && !y.rv && y.logs) {
+        const key = (l) => (l.d || '') + '|' + (l.sn || 0);
+        const by = new Map((b.logs || []).filter((l) => l.rev).map((l) => [key(l), l.rev]));
+        const mine = new Set(y.logs.map(key));
+        y.logs = y.logs.map((l) => (!l.rev && by.has(key(l)) ? { ...l, rev: by.get(key(l)) } : l));
+        // Undated reviews are diary entries of their own now.
+        if (y.m === 'film') y.logs = [...(b.logs || []).filter((l) => !l.d && !mine.has(key(l))), ...y.logs];
+        const last = y.logs[y.logs.length - 1];
+        if (y.m === 'film' && last && y.rev && y.rev !== b.rev) y.logs[y.logs.length - 1] = { ...last, rev: y.rev };
+        if (y.m === 'tv' && y.rev && b.rev !== y.rev && y.logs.some((l) => l.rev && y.rev.includes(l.rev))) { if (b.rev) y.rev = b.rev; else delete y.rev; }
+        y.rv = 1;
+      }
       // Every logged book counts as owned unless its row says otherwise.
       if (y.m === 'book' && y.s !== 'want' && y.own == null) y.own = true;
       return y;
@@ -82,11 +96,11 @@
     if ((f.y1 || f.y2) && !(it.y && (!f.y1 || it.y >= +f.y1) && (!f.y2 || it.y <= +f.y2))) return false;
     if (f.by && !f.by.toLowerCase().split(/\s+/).every((w) => (it.c || '').toLowerCase().includes(w))) return false;
     if (f.list && state.view !== 'lists' && !(it.lists || []).includes(f.list)) return false;
-    if (f.rev && !it.rev) return false;
+    if (f.rev && !allRevs(it).length) return false;
     if (f.liked && !it.liked) return false;
     if (f.own && !it.own) return false;
     if (state.q) {
-      const hay = (it.t + ' ' + (it.c || '') + ' ' + (it.rev || '') + ' ' + (it.n || '') + ' ' + (it.y || '') + ' ' + (it.lists || []).join(' ')).toLowerCase();
+      const hay = (it.t + ' ' + (it.c || '') + ' ' + allRevs(it).join(' ') + ' ' + (it.n || '') + ' ' + (it.y || '') + ' ' + (it.lists || []).join(' ')).toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     return true;
@@ -102,7 +116,7 @@
     y: { label: 'Year', num: true, get: (r) => r.it.y || '' },
     r: { label: 'Rating', num: true, get: (r) => (r.r ? stars(r.r) : '') + (r.it.liked ? ' ♥' : ''), sort: (r) => r.r || '' },
     s: { label: 'Status', cls: 'nowrap', get: (r) => STATUS[r.it.s] || '' },
-    d: { label: 'Date', cls: 'nowrap', desc: true, get: (r) => r.d || '' },
+    d: { label: 'Date', cls: 'nowrap', desc: true, first: true, get: (r) => r.d || '' },
     rw: { label: 'Rewatch', cls: 'nowrap', get: (r) => (r.rw ? 'Yes' : '') },
     p: { label: 'Progress', cls: 'nowrap', num: true, get: (r) => progress(r.it), sort: (r) => (r.it.m === 'tv' && r.it.ep && r.it.ep[1] ? Math.min(1, r.it.ep[0] / r.it.ep[1]) : r.it.pages || '') },
     own: { label: 'Owned', cls: 'nowrap', get: (r) => (r.it.own ? 'Yes' : '') },
@@ -110,7 +124,7 @@
     rk: { label: '#', num: true, get: (r) => (r.it.lr && r.it.lr[state.list]) || '' },
     li: { label: 'Lists', cls: 'lists', get: (r) => (r.it.lists || []).join('; ') },
     src: { label: 'Source', cls: 'nowrap', get: (r) => SRC[r.it.src] || '' },
-    n: { label: 'Notes', cls: 'notes', get: (r) => [r.it.n, r.it.rev].filter(Boolean).join(' · ').replace(/\s+/g, ' ') },
+    n: { label: 'Notes', cls: 'notes', get: (r) => [r.it.n, r.log ? revOf(r.it, r.log) : mainRev(r.it)].filter(Boolean).join(' · ').replace(/\s+/g, ' ') },
   };
   const LAYOUT = {
     library: ['t', 'c', 'y', 'r', 's', 'd', 'p', 'li', 'n'],
@@ -126,7 +140,7 @@
     return rows.map((r) => [val(r), r]).sort((a, b) => {
       const x = a[0], y = b[0];
       const ex = x === '' || x == null, ey = y === '' || y == null;
-      if (ex !== ey) return ex ? 1 : -1;               // blanks always last
+      if (ex !== ey) return col.first ? (ex ? -dir : dir) : ex ? 1 : -1;   // blanks last, except a blank date, which sorts before every dated row
       let c = 0;
       if (!ex) c = typeof x === 'number' && typeof y === 'number' ? x - y : String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
       return c * dir || a[1].it.t.localeCompare(b[1].it.t);
@@ -140,7 +154,7 @@
     if ((f.r1 || f.r2) && !(r.r && (!f.r1 || r.r >= +f.r1) && (!f.r2 || r.r <= +f.r2))) return false;
     if (f.rated === 'rated' && !r.r) return false;
     if (f.rated === 'unrated' && r.r) return false;
-    if ((f.d1 || f.d2) && !(r.d && (!f.d1 || r.d >= f.d1) && (!f.d2 || r.d <= f.d2 + '\uffff'))) return false;
+    if ((f.d1 || f.d2) && !(r.d && (!f.d1 || fullDate(r.d) >= f.d1) && (!f.d2 || r.d <= f.d2 + '\uffff'))) return false;
     if (f.rw && state.view === 'diary' && !r.rw) return false;
     return true;
   }
@@ -203,12 +217,22 @@
     }
   }
 
+  // Reviews are kept on the watch they were written for. An entry saved the old way has one review, shown on its latest watch.
+  // A show's overall review rides on its latest entry when that entry has none of its own.
+  const revOf = (it, l) => l.rev || (it.rev && it.logs && l === it.logs[it.logs.length - 1] && !it.logs.some((x) => x.rev === it.rev) && (it.m === 'tv' || (!it.rv && !it.logs.some((x) => x.rev))) ? it.rev : '');
+  const mainRev = (it) => it.rev || ((it.logs || []).filter((l) => l.rev).pop() || {}).rev || '';
+  // A date may be a year, a year and month, or a full date. A partial date counts as the start of its year or month.
+  const fullDate = (d) => (!d ? '' : d.length === 4 ? d + '-01-01' : d.length === 7 ? d + '-01' : d);
+  const normDate = (v0) => { const us = /^(\d{1,2})\/(?:(\d{1,2})\/)?(\d{4})$/.exec(v0.trim()); const v = us ? us[3] + '-' + us[1] + (us[2] ? '-' + us[2] : '') : v0; const m = /^(\d{4})(?:[-/.](\d{1,2})(?:[-/.](\d{1,2}))?)?$/.exec(v.trim()); if (!m) return v.trim() ? null : ''; if ((m[2] && (+m[2] < 1 || +m[2] > 12)) || (m[3] && (+m[3] < 1 || +m[3] > 31))) return null; return m[1] + (m[2] ? '-' + m[2].padStart(2, '0') + (m[3] ? '-' + m[3].padStart(2, '0') : '') : ''); };
+  const looseRevs = (it) => [...(it.xrev || []), ...(it.rev && !(it.logs || []).some((l) => revOf(it, l) === it.rev) ? [it.rev] : [])];
+  const allRevs = (it) => [...new Set([...(it.logs || []).map((l) => revOf(it, l)), ...looseRevs(it)].filter(Boolean))];
   function diaryRows(filtered) {
     const out = [];
     for (const it of items) {
       if (it.s === 'want' || (filtered && !matches(it))) continue;
-      if (it.logs && it.logs.length) for (const l of it.logs) { if (l.d) out.push({ it, d: l.d, r: l.r, rw: l.rw, sn: l.sn }); }
-      else if (it.d) out.push({ it, d: it.d, r: it.r });
+      // Every entry shows, dated or not: an undated one sorts before everything else.
+      if (it.logs && it.logs.length) for (const l of it.logs) out.push({ it, d: l.d || '', r: l.r, rw: l.rw, sn: l.sn, log: l });
+      else if (it.d || it.s === 'done') out.push({ it, d: it.d || '', r: it.r });
     }
     return out;
   }
@@ -297,7 +321,7 @@
     const all = items.filter((x) => x.m === med);
     const seen = all.filter((x) => (med === 'tv' ? x.s !== 'want' : x.s === 'done'));
     const rated = all.filter((x) => x.r);
-    const entries = diaryRows(false).filter((e) => e.it.m === med);
+    const entries = diaryRows(false).filter((e) => e.it.m === med && e.d);
     const ratingData = ['0.5', '1', '1.5', '2', '2.5', '3', '3.5', '4', '4.5', '5'].map((l) => [l, rated.filter((x) => String(x.r) === l).length]);
     // Every year from the first dated one to the last, so a year with nothing shows as a gap.
     const perYear = (dates) => {
@@ -308,7 +332,7 @@
       return out;
     };
     const months = {};
-    for (const e of entries) months[e.d.slice(0, 7)] = (months[e.d.slice(0, 7)] || 0) + 1;
+    for (const e of entries) if (e.d.length >= 7) months[e.d.slice(0, 7)] = (months[e.d.slice(0, 7)] || 0) + 1;
     const busiest = Object.entries(months).sort((a, b) => b[1] - a[1])[0];
     const count = (s) => all.filter((x) => x.s === s).length;
     const five = rated.filter((x) => x.r === 5).length + ' of ' + num(rated.length) + ' rated';
@@ -405,7 +429,7 @@
     const c = (m) => items.filter((x) => x.m === m && x.s !== 'want').length;
     $('#tally').textContent = c('film') + ' films · ' + c('tv') + ' shows · ' + c('book') + ' books · ' + items.filter((x) => x.s === 'want').length + ' queued';
     if (state.view === 'stats') renderStats(main);
-    else if (state.view === 'diary') renderTable(main, 'diary', diaryRows(true), 'dated entries');
+    else if (state.view === 'diary') renderTable(main, 'diary', diaryRows(true), 'entries');
     else if (state.view === 'lists') renderLists(main);
     else if (state.view === 'queue') renderTable(main, 'queue', items.filter((x) => x.s === 'want' && matches(x)).map((it) => ({ it, r: it.r, d: '' })), 'queued');
     else renderTable(main, 'library', items.filter((x) => x.s !== 'want' && matches(x)).map((it) => ({ it, r: it.r, d: it.d || it.added || '' })), 'entries');
@@ -439,7 +463,7 @@
   }
 
   // ---------- item dialog ----------
-  const F = { title: 'f-title', med: 'f-med', status: 'f-status', creator: 'f-creator', year: 'f-year', rating: 'f-rating', liked: 'f-liked', date: 'f-date', epw: 'f-epw', ept: 'f-ept', rev: 'f-rev', notes: 'f-notes', own: 'f-own', val: 'f-val', lists: 'f-lists' };
+  const F = { title: 'f-title', med: 'f-med', status: 'f-status', creator: 'f-creator', year: 'f-year', rating: 'f-rating', liked: 'f-liked', date: 'f-date', epw: 'f-epw', ept: 'f-ept', rev: 'f-rev', sn: 'f-sn', notes: 'f-notes', own: 'f-own', val: 'f-val', lists: 'f-lists' };
   const fv = (k) => $('#' + F[k]).value.trim();
   // The list picker offers only lists that already hold this type (a film entry sees film lists), in their groups.
   function syncAddList() {
@@ -450,7 +474,8 @@
     const grouped = [...(mine.length ? [['Your lists', mine]] : []), ...Object.entries(groups).map(([g, arr]) => [g, arr.filter((n) => names.includes(n))]).filter(([, arr]) => arr.length)];
     $('#f-addlist').replaceChildren(h('option', { value: '', text: 'Choose a ' + ({ film: 'film', tv: 'TV', book: 'book' })[med] + ' list…' }), ...grouped.map(([g, arr]) => h('optgroup', { label: g }, arr.map((n) => h('option', { value: n, text: n })))));
   }
-  function syncEpFields() { const tv = $('#f-med').value === 'tv'; $('#wrap-epw').hidden = !tv; $('#wrap-ept').hidden = !tv; syncAddList(); }
+  function syncEpFields() { const tv = $('#f-med').value === 'tv'; $('#wrap-epw').hidden = !tv; $('#wrap-ept').hidden = !tv; $('#wrap-sn').hidden = !tv; syncAddList(); }
+  let picked = null;
   function openItem(it, vals) {
     editing = it || null;
     $('#dlg-title').textContent = it ? it.t : 'Add entry';
@@ -460,10 +485,11 @@
     set('title', it ? it.t : ''); set('med', it ? it.m : curMed() === 'all' ? 'film' : curMed());
     set('status', it ? it.s : want ? 'want' : 'done');
     set('creator', it ? it.c : ''); set('year', it ? it.y : ''); set('rating', it && it.r ? String(it.r) : '');
-    set('date', it ? it.d || '' : want ? '' : today());
+    set('date', it ? it.d || '' : want ? '' : today()); set('sn', ''); $('#f-datepick').value = ''; picked = null; $('#f-date').setCustomValidity('');
     set('epw', it && it.ep ? it.ep[0] : ''); set('ept', it && it.ep ? it.ep[1] : '');
     set('rev', it ? it.rev : ''); set('notes', it ? it.n : '');
-    { const sel = $('#f-rating'), v = it && it.r ? String(it.r) : ''; for (const o of [...sel.options]) if (o.dataset.extra) o.remove(); if (v && ![...sel.options].some((o) => o.value === v)) { const o = h('option', { value: v, text: stars(it.r) }); o.dataset.extra = '1'; sel.append(o); sel.value = v; } }
+    const setRating = (r) => { const sel = $('#f-rating'), v = r ? String(r) : ''; for (const o of [...sel.options]) if (o.dataset.extra) o.remove(); if (v && ![...sel.options].some((o) => o.value === v)) { const o = h('option', { value: v, text: stars(r) }); o.dataset.extra = '1'; sel.append(o); } sel.value = v; };
+    setRating(it && it.r);
     set('liked', it && it.liked ? '1' : '');
     set('own', it && it.own ? '1' : ''); set('val', it && it.val ? it.val : '');
     set('lists', it ? (it.lists || []).join('; ') : state.view === 'lists' ? state.list : '');
@@ -471,7 +497,17 @@
     syncEpFields();
     const logs = $('#dlg-logs');
     logs.replaceChildren();
-    if (it && it.logs) for (const l of it.logs.slice().reverse()) logs.append(h('li', { text: l.d + '   ' + (l.sn ? 'season ' + l.sn + '   ' : '') + (l.r ? stars(l.r) : 'no rating') + (l.rw ? '   rewatch' : '') }));
+    if (it && it.logs) for (const l of it.logs.slice().reverse()) {
+      const head = (l.d || 'No date') + '   ' + (l.sn ? 'season ' + l.sn + '   ' : '') + (l.r ? stars(l.r) : 'no rating') + (l.rw ? (it.m === 'book' ? '   reread' : '   rewatch') : '');
+      const rv = l.rev || (it.m !== 'tv' ? revOf(it, l) : '');
+      const li = h('li', {}, [h('span', { class: 'lh', text: head }), ...(rv ? [h('span', { class: 'lr', text: rv })] : [])]);
+      // Tap a watch to put its date, rating and review in the form.
+      { li.tabIndex = 0; li.className = 'pick'; const pick = () => { picked = l; set('date', l.d || ''); set('sn', l.sn || ''); setRating(l.r || (l.sn ? null : it.r)); set('rev', rv); for (const x of logs.children) x.classList.toggle('on', x === li); }; li.addEventListener('click', pick); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); }); }
+      logs.append(li);
+    }
+    if (it) for (const x of looseRevs(it).filter((x) => x !== it.rev || (it.logs || []).some((l) => l.rev))) logs.append(h('li', {}, [h('span', { class: 'lh', text: it.m === 'tv' ? 'Whole show' : 'No date' }), h('span', { class: 'lr', text: x })]));
+    $('#rev-label').textContent = (it ? it.m : $('#f-med').value) === 'tv' ? 'Review (of the season above, or of the whole show if Season is blank)' : it && (it.logs || []).length > 1 ? 'Review for the date above' : 'Review';
+    $('#logs-note').hidden = !it || it.s === 'want';
     const del = $('#f-delete'); del.hidden = !it; del.textContent = 'Delete'; del.dataset.armed = '';
     const dlg = $('#dlg-item');
     showDialog(dlg);
@@ -483,6 +519,10 @@
     if (readonly) return;
     const t = fv('title');
     if (!t) return;
+    const date = normDate(fv('date')), dateEl = $('#f-date');
+    dateEl.setCustomValidity(date == null ? 'Use a year, a year and month, or a full date: 2026, 2026-12 or 2026-12-28.' : '');
+    if (date == null) { dateEl.reportValidity(); return; }
+    dateEl.value = date;
     const m = fv('med');
     const y = parseInt(fv('year'), 10) || null;
     const it = editing ? clean(editing) : { src: 'manual', added: today() };
@@ -492,7 +532,7 @@
       while (taken.has(id)) id = I.makeId(m, t, y) + '_' + k++;
       it.id = id;
     }
-    const prevDate = it.d || '';
+    const prevDate = it.d || '', prevRev = it.rev || '', prevR = it.r;
     Object.assign(it, { t, m, y, s: fv('status'), r: parseFloat(fv('rating')) || null });
     const opt = (key, v) => { if (v) it[key] = v; else delete it[key]; };
     opt('c', fv('creator')); opt('d', fv('date')); opt('rev', fv('rev')); opt('n', fv('notes'));
@@ -503,10 +543,39 @@
     const bl = base.get(it.id) && base.get(it.id).lists; opt('kl', bl && bl.length ? bl : null);
     if (m === 'tv' && (fv('epw') || fv('ept'))) it.ep = [parseInt(fv('epw'), 10) || 0, parseInt(fv('ept'), 10) || 0]; else if (m !== 'tv') delete it.ep;
     // A new date on a finished film is a new watch.
-    if (m === 'film' && it.s === 'done' && it.d && it.d !== prevDate && !(it.logs || []).some((l) => l.d === it.d)) {
-      it.logs = [...(it.logs || []), { d: it.d, r: it.r, rw: (it.logs || []).length > 0 }].sort((a, b) => (a.d < b.d ? -1 : 1));
-      it.d = it.logs[it.logs.length - 1].d;
+    // Every watch or read is its own diary entry with its own date, rating and review. The form edits the entry that
+    // matches its date (and season, for TV); a date with no entry yet adds one, which is how a rewatch or reread is logged.
+    if (it.s !== 'want') {
+      const d = it.d || '', sn = m === 'tv' ? parseInt(fv('sn'), 10) || 0 : 0, rev = fv('rev');
+      const key = (l) => (l.d || '') + '|' + (l.sn || 0), was = picked ? key(picked) : null;
+      const logs = (it.logs || []).map((l) => ({ ...l }));
+      // An entry that had only one date so far keeps it as its first diary entry.
+      if (!logs.length && editing && (prevDate || (prevRev && m !== 'tv'))) { const l = { d: prevDate, r: prevR }; if (prevRev && m !== 'tv') l.rev = prevRev; logs.push(l); }
+      // A film saved before reviews were kept per watch: its one review belongs to its latest watch.
+      if (m === 'film' && !it.rv && prevRev && logs.length && !logs.some((l) => l.rev)) logs[logs.length - 1].rev = prevRev;
+      // A picked entry can be given a new date or season; otherwise the date and season say which entry this is.
+      let hit = (was != null && logs.find((l) => key(l) === was)) || logs.find((l) => key(l) === d + '|' + sn);
+      let made = false;
+      if (was != null && hit) { hit.d = d; if (sn) hit.sn = sn; else delete hit.sn; }
+      if (hit) { if (it.r || !hit.sn) hit.r = it.r; if (rev !== prevRev || hit.rev || was != null) { if (rev) hit.rev = rev; else delete hit.rev; } }
+      else if ((sn || d !== prevDate || !logs.length) && (d || rev || sn)) { hit = { d, r: it.r, rw: !!d && logs.some((l) => (l.sn || 0) === sn && (l.d || '') < d) }; if (sn) hit.sn = sn; if (rev && (rev !== prevRev || !logs.length || sn)) hit.rev = rev; logs.push(hit); made = true; }
+      if (logs.length) {
+        logs.sort((a, b) => ((a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : (a.sn || 0) - (b.sn || 0)));
+        const last = logs[logs.length - 1], reviewed = logs.filter((l) => l.rev);
+        it.logs = logs;
+        if (last.d) it.d = last.d; else delete it.d;
+        if (m === 'tv') {
+          // A season's rating and review stay on the season; the show keeps its own.
+          if (hit && (hit.sn || was != null)) { it.r = prevR; if (prevRev) it.rev = prevRev; else delete it.rev; }
+          else if (made && hit.rev) { if (prevRev) it.rev = prevRev; else delete it.rev; }
+        } else {
+          if (hit && hit !== last) it.r = last.r || prevR || it.r;
+          if (reviewed.length) it.rev = reviewed[reviewed.length - 1].rev; else if (hit) delete it.rev;
+        }
+        it.rv = 1;
+      }
     }
+    picked = null;
     $('#dlg-item').close();
     editing = null;
     persist(it);
@@ -572,9 +641,11 @@
     if (kind === 'letterboxd') {
       const head = ['Title', 'Year', 'Directors', 'Rating', 'WatchedDate', 'Rewatch', 'Review'], rows = [];
       for (const it of pool.filter((x) => x.m === 'film' && x.s === 'done')) {
-        const logs = (it.logs || []).filter((l) => l.d);
-        if (logs.length) logs.forEach((l, i) => rows.push([it.t, it.y || '', it.c || '', l.r || it.r || '', l.d, l.rw ? 'true' : 'false', i === logs.length - 1 ? it.rev || '' : '']));
-        else rows.push([it.t, it.y || '', it.c || '', it.r || '', it.d || '', it.d ? 'false' : '', it.rev || '']);
+        const logs = it.logs || [];
+        if (logs.length) {
+          logs.forEach((l) => rows.push([it.t, it.y || '', it.c || '', l.r || it.r || '', fullDate(l.d), l.d ? (l.rw ? 'true' : 'false') : '', revOf(it, l)]));
+          for (const x of looseRevs(it)) rows.push([it.t, it.y || '', it.c || '', '', '', '', x]);
+        } else rows.push([it.t, it.y || '', it.c || '', it.r || '', fullDate(it.d), it.d ? 'false' : '', it.rev || '']);
       }
       return { head, rows, name: 'letterboxd-import', limit: 900000 };
     }
@@ -583,17 +654,17 @@
       const shelf = { done: 'read', doing: 'currently-reading', want: 'to-read' }, slash = (d) => (d || '').replace(/-/g, '/');
       const rows = pool.filter((x) => x.m === 'book' && shelf[x.s] && (queued || x.s !== 'want')).map((it) => {
         const gid = /^b_\d+$/.test(it.id) ? it.id.slice(2) : '';
-        return [gid, it.t, it.c || '', it.r || 0, it.pages || '', it.y || '', it.s === 'done' ? slash(it.d) : '', slash(it.added || it.d), shelf[it.s], shelf[it.s], it.rev || '', it.s === 'done' ? 1 : 0, it.own ? 1 : 0];
+        return [gid, it.t, it.c || '', it.r || 0, it.pages || '', it.y || '', it.s === 'done' ? slash(fullDate(it.d)) : '', slash(fullDate(it.added || it.d)), shelf[it.s], shelf[it.s], mainRev(it), it.s === 'done' ? Math.max(1, (it.logs || []).length) : 0, it.own ? 1 : 0];
       });
       return { head, rows, name: 'goodreads-import' };
     }
     const head = ['type', 'media_type', 'tmdb_id', 'imdb_id', 'tvdb_id', 'title', 'year', 'season', 'episode', 'watched_at', 'rating', 'review', 'status'], rows = [];
-    const at = (d) => (d ? d + 'T12:00:00Z' : ''), row = (type, mt, it, sn, d, r, rev, st) => rows.push([type, mt, '', '', '', it.t, it.y || '', sn || '', '', at(d), r ? Math.round(r * 2) : '', rev || '', st || '']);
+    const at = (d) => (d ? fullDate(d) + 'T12:00:00Z' : ''), row = (type, mt, it, sn, d, r, rev, st) => rows.push([type, mt, '', '', '', it.t, it.y || '', sn || '', '', at(d), r ? Math.round(r * 2) : '', rev || '', st || '']);
     for (const it of pool.filter((x) => x.m === 'tv')) {
       if (it.s === 'want') { if (queued) row('watchlist', 'show', it); continue; }
       if (it.r) row('rating', 'show', it, '', it.d, it.r);
       if (it.rev) row('review', 'show', it, '', it.d, '', it.rev);
-      for (const l of it.logs || []) if (l.sn && l.r) row('rating', 'season', it, l.sn, l.d, l.r);
+      for (const l of it.logs || []) { if (l.sn && l.r) row('rating', 'season', it, l.sn, l.d, l.r); if (l.sn && l.rev) row('review', 'season', it, l.sn, l.d, '', l.rev); }
       if (it.s === 'dropped') row('status', 'show', it, '', '', '', '', 'dropped');
     }
     return { head, rows, name: 'serializd-layout' };
@@ -675,6 +746,8 @@
     });
     $('#f-med').addEventListener('change', syncEpFields);
     $('#f-cancel').addEventListener('click', () => { $('#dlg-item').close(); editing = null; });
+    $('#f-datepick').addEventListener('change', (ev) => { if (ev.target.value) { $('#f-date').value = ev.target.value; $('#f-date').setCustomValidity(''); } });
+    $('#f-date').addEventListener('input', (ev) => ev.target.setCustomValidity(''));
     $('#dlg-item').addEventListener('close', () => { editing = null; });
     $('#item-form').addEventListener('submit', saveForm);
     $('#f-delete').addEventListener('click', (e) => {
@@ -819,11 +892,11 @@
       $('#q').value = state.q;
     }
     try {
-      const lib = await (await fetch('library.json')).json();
+      const lib = await (await fetch('library.json', { cache: 'no-cache' })).json();
       for (const it of lib) base.set(it.id, it);
-      try { extras = await (await fetch('extras.json')).json(); } catch (e) { extras = {}; }
-      try { groups = await (await fetch('groups.json')).json(); } catch (e) { groups = {}; }
-      try { renames = await (await fetch('renames.json')).json(); } catch (e) { renames = {}; }
+      try { extras = await (await fetch('extras.json', { cache: 'no-cache' })).json(); } catch (e) { extras = {}; }
+      try { groups = await (await fetch('groups.json', { cache: 'no-cache' })).json(); } catch (e) { groups = {}; }
+      try { renames = await (await fetch('renames.json', { cache: 'no-cache' })).json(); } catch (e) { renames = {}; }
     } catch (e) {
       $('#main').replaceChildren(h('p', { class: 'empty', text: 'The library file did not load. Reload the page to try again.' }));
     }

@@ -61,7 +61,7 @@
           if (!r.Name) continue;
           const it = get(r); it.s = 'done';
           const d = r['Watched Date'] || r.Date;
-          if (r.Review && (!it._rd || d >= it._rd)) { it.rev = r.Review; it._rd = d; }
+          if (r.Review) (it._revs = it._revs || []).push({ d: r['Watched Date'] || '', rev: r.Review, r: num(r.Rating) });
         }
       } else if (has('Watched Date')) {
         for (const r of rows) {
@@ -81,10 +81,20 @@
     }
     const out = [];
     for (const it of items.values()) {
-      delete it._rd;
+      // Each review belongs to the watch it was written for; one with no watch date becomes an undated diary entry.
+      // it.rev stays the most recent review.
+      if (it._revs) {
+        for (const v of it._revs) {
+          const l = v.d && (it.logs || []).find((x) => x.d === v.d && !x.rev);
+          if (l) l.rev = v.rev; else (it.logs = it.logs || []).push({ d: v.d || '', r: v.r, rw: false, rev: v.rev });
+        }
+        delete it._revs;
+      }
       if (it.logs) {
         it.logs.sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : 0));
-        it.d = it.logs[it.logs.length - 1].d;
+        const last = it.logs[it.logs.length - 1].d; if (last) it.d = last;
+        const rv = it.logs.filter((x) => x.rev); if (rv.length) it.rev = rv[rv.length - 1].rev;
+        it.rv = 1;
       }
       out.push(it);
     }
@@ -160,11 +170,13 @@
       if (s.y) it.y = s.y;
       it.r = s.r || (rated.length ? Math.round(rated.reduce((a, x) => a + x.r, 0) / rated.length * 2) / 2 : null);
       it.s = s.flag === 'dropped' ? 'dropped' : s.flag === 'want' && !s.eps.size ? 'want' : 'doing';
-      const logs = seasons.filter((x) => x.d).map((x) => ({ d: x.d, r: x.r, sn: x.sn })).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.sn - b.sn));
+      const logs = seasons.filter((x) => x.d).map((x) => (x.rev ? { d: x.d, r: x.r, sn: x.sn, rev: x.rev.trim() } : { d: x.d, r: x.r, sn: x.sn })).sort((a, b) => (a.d < b.d ? -1 : a.d > b.d ? 1 : a.sn - b.sn));
       if (logs.length) { it.logs = logs; it.d = logs[logs.length - 1].d; }
       else if (s.last) it.d = s.last;
-      const rev = [s.rev.trim()].concat(seasons.filter((x) => x.rev).map((x) => 'S' + x.sn + ': ' + x.rev.trim())).filter(Boolean).join('\n');
+      // Season reviews sit on their season's diary entry; it.rev is the review of the whole show.
+      const rev = [s.rev.trim()].concat(seasons.filter((x) => x.rev && !x.d).map((x) => 'S' + x.sn + ': ' + x.rev.trim())).filter(Boolean).join('\n');
       if (rev) it.rev = rev;
+      it.rv = 1;
       out.push(it);
     }
     return out;
