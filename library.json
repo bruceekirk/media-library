@@ -2009,6 +2009,7 @@
 {"id":"b_godelescherbach","m":"book","t":"Gödel, Escher, Bach","y":1979,"s":"want","src":"shelf","lists":["Medicine and science","Science and madness"],"c":"Douglas Hofstadter","own":true},
 {"id":"b_iamastrangeloop","m":"book","t":"I Am a Strange Loop","y":2007,"s":"want","src":"shelf","lists":["Medicine and science","Science and madness"],"c":"Douglas Hofstadter","own":true},
 {"id":"b_anewkindofscience","m":"book","t":"A New Kind of Science","y":2002,"s":"want","src":"shelf","lists":["Medicine and science","Science and madness"],"c":"Stephen Wolfram","own":true},
+{"id":"b_puttingpatientsfirstdesigningandpracticingpatientcenteredcar","m":"book","t":"Putting Patients First: Designing and Practicing Patient-Centered Care","y":2003,"s":"want","src":"shelf","lists":["Medicine and science"],"c":"Susan B. Frampton, Laura Gilpin & Patrick A. Charmel","own":true},
 {"id":"b_beautifulexperiments","m":"book","t":"Beautiful Experiments","y":2023,"s":"want","src":"shelf","lists":["Media and philosophy"],"c":"Philip Ball","own":true},
 {"id":"b_thegetrichandbecomegodmethod","m":"book","t":"The Get Rich and Become God Method","y":null,"s":"want","src":"shelf","lists":["Media and philosophy"],"c":"dril","own":true},
 {"id":"b_skyscrapers","m":"book","t":"Skyscrapers","y":1996,"s":"want","src":"shelf","lists":["Media and philosophy"],"c":"Judith Dupré","own":true},
