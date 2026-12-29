@@ -276,6 +276,7 @@ label.f textarea { min-height: 76px; resize: vertical; }
       <label class="f">Rating<select id="f-rating"><option value="">Not rated</option></select></label>
       <label class="f">Liked<select id="f-liked"><option value="">No</option><option value="1">Yes ♥</option></select></label>
       <label class="f">Date<span class="dt"><input id="f-date" autocomplete="off" placeholder="2026, 2026-12 or 2026-12-28"><input id="f-datepick" type="date" aria-label="Pick a date from a calendar"></span></label>
+      <label class="f"><span id="rw-label">Rewatch</span><select id="f-rw"><option value="">Automatic</option><option value="1">Yes</option><option value="0">No</option></select></label>
       <label class="f" id="wrap-sn">Season<input id="f-sn" inputmode="numeric" autocomplete="off" placeholder="Blank for the whole show"></label>
       <label class="f" id="wrap-epw">Episodes seen<input id="f-epw" inputmode="numeric" autocomplete="off"></label>
       <label class="f" id="wrap-ept">Episodes total<input id="f-ept" inputmode="numeric" autocomplete="off"></label>
@@ -284,10 +285,12 @@ label.f textarea { min-height: 76px; resize: vertical; }
       <label class="f" hidden>Estimated value ($)<input id="f-val" inputmode="decimal" autocomplete="off"></label>
       <label class="f wide">Lists (separate with semicolons)<input id="f-lists" autocomplete="off"></label>
       <label class="f wide">Add to an existing list<select id="f-addlist"></select></label>
+      <label class="f wide">Other copies you own (name each edition; separate with semicolons)<input id="f-cp" autocomplete="off" placeholder="Hardcover slipcase edition"></label>
       <label class="f wide">Notes<textarea id="f-notes" style="min-height:48px"></textarea></label>
     </div>
     <ul class="logs" id="dlg-logs"></ul>
-    <p class="note" id="logs-note">To log a rewatch or reread, enter its date and save; it gets its own rating and review. Tap an entry above to change it. A date can be a year, a year and month, or blank, and sorts at the start of that year or month, or before everything.</p>
+    <p id="dellog-wrap" hidden><button class="btn danger" type="button" id="f-dellog">Remove this diary entry</button></p>
+    <p class="note" id="logs-note">To log a rewatch or reread, enter its date and save; it gets its own rating and review. A later entry is marked as a rewatch or reread automatically; set that field to Yes to mark a first entry as one. Tap an entry above to change or remove it. A date can be a year, a year and month, or blank, and sorts at the start of that year or month, or before everything.</p>
     <div class="foot">
       <button class="btn primary" type="submit" id="f-save">Save</button>
       <button class="btn" type="button" id="f-cancel">Close</button>
@@ -339,6 +342,6 @@ label.f textarea { min-height: 76px; resize: vertical; }
 </dialog>
 
 <script src="importers.js?v=28136115"></script>
-<script src="app.js?v=f12b32db"></script>
+<script src="app.js?v=77402126"></script>
 </body>
 </html>

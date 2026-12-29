@@ -100,7 +100,7 @@
     if (f.liked && !it.liked) return false;
     if (f.own && !it.own) return false;
     if (state.q) {
-      const hay = (it.t + ' ' + (it.c || '') + ' ' + allRevs(it).join(' ') + ' ' + (it.n || '') + ' ' + (it.y || '') + ' ' + (it.lists || []).join(' ')).toLowerCase();
+      const hay = (it.t + ' ' + (it.c || '') + ' ' + allRevs(it).join(' ') + ' ' + (it.n || '') + ' ' + (it.cp || []).join(' ') + ' ' + (it.y || '') + ' ' + (it.lists || []).join(' ')).toLowerCase();
       if (!state.q.toLowerCase().split(/\s+/).every((w) => hay.includes(w))) return false;
     }
     return true;
@@ -124,7 +124,7 @@
     rk: { label: '#', num: true, get: (r) => (r.it.lr && r.it.lr[state.list]) || '' },
     li: { label: 'Lists', cls: 'lists', get: (r) => (r.it.lists || []).join('; ') },
     src: { label: 'Source', cls: 'nowrap', get: (r) => SRC[r.it.src] || '' },
-    n: { label: 'Notes', cls: 'notes', get: (r) => [r.it.n, r.log ? revOf(r.it, r.log) : mainRev(r.it)].filter(Boolean).join(' · ').replace(/\s+/g, ' ') },
+    n: { label: 'Notes', cls: 'notes', get: (r) => [r.it.cp && !r.log ? 'Also own: ' + r.it.cp.join('; ') : '', r.it.n, r.log ? revOf(r.it, r.log) : mainRev(r.it)].filter(Boolean).join(' · ').replace(/\s+/g, ' ') },
   };
   const LAYOUT = {
     library: ['t', 'c', 'y', 'r', 's', 'd', 'p', 'li', 'n'],
@@ -463,7 +463,7 @@
   }
 
   // ---------- item dialog ----------
-  const F = { title: 'f-title', med: 'f-med', status: 'f-status', creator: 'f-creator', year: 'f-year', rating: 'f-rating', liked: 'f-liked', date: 'f-date', epw: 'f-epw', ept: 'f-ept', rev: 'f-rev', sn: 'f-sn', notes: 'f-notes', own: 'f-own', val: 'f-val', lists: 'f-lists' };
+  const F = { title: 'f-title', med: 'f-med', status: 'f-status', creator: 'f-creator', year: 'f-year', rating: 'f-rating', liked: 'f-liked', date: 'f-date', epw: 'f-epw', ept: 'f-ept', rev: 'f-rev', sn: 'f-sn', rw: 'f-rw', cp: 'f-cp', notes: 'f-notes', own: 'f-own', val: 'f-val', lists: 'f-lists' };
   const fv = (k) => $('#' + F[k]).value.trim();
   // The list picker offers only lists that already hold this type (a film entry sees film lists), in their groups.
   function syncAddList() {
@@ -474,7 +474,7 @@
     const grouped = [...(mine.length ? [['Your lists', mine]] : []), ...Object.entries(groups).map(([g, arr]) => [g, arr.filter((n) => names.includes(n))]).filter(([, arr]) => arr.length)];
     $('#f-addlist').replaceChildren(h('option', { value: '', text: 'Choose a ' + ({ film: 'film', tv: 'TV', book: 'book' })[med] + ' list…' }), ...grouped.map(([g, arr]) => h('optgroup', { label: g }, arr.map((n) => h('option', { value: n, text: n })))));
   }
-  function syncEpFields() { const tv = $('#f-med').value === 'tv'; $('#wrap-epw').hidden = !tv; $('#wrap-ept').hidden = !tv; $('#wrap-sn').hidden = !tv; syncAddList(); }
+  function syncEpFields() { const tv = $('#f-med').value === 'tv'; $('#wrap-epw').hidden = !tv; $('#wrap-ept').hidden = !tv; $('#wrap-sn').hidden = !tv; $('#rw-label').textContent = $('#f-med').value === 'book' ? 'Reread' : 'Rewatch'; syncAddList(); }
   let picked = null;
   function openItem(it, vals) {
     editing = it || null;
@@ -485,9 +485,10 @@
     set('title', it ? it.t : ''); set('med', it ? it.m : curMed() === 'all' ? 'film' : curMed());
     set('status', it ? it.s : want ? 'want' : 'done');
     set('creator', it ? it.c : ''); set('year', it ? it.y : ''); set('rating', it && it.r ? String(it.r) : '');
-    set('date', it ? it.d || '' : want ? '' : today()); set('sn', ''); $('#f-datepick').value = ''; picked = null; $('#f-date').setCustomValidity('');
+    set('date', it ? it.d || '' : want ? '' : today()); set('sn', ''); set('rw', ''); $('#f-datepick').value = ''; picked = null; $('#f-date').setCustomValidity('');
     set('epw', it && it.ep ? it.ep[0] : ''); set('ept', it && it.ep ? it.ep[1] : '');
-    set('rev', it ? it.rev : ''); set('notes', it ? it.n : '');
+    set('rev', it ? it.rev : ''); set('notes', it ? it.n : ''); set('cp', it && it.cp ? it.cp.join('; ') : '');
+    $('#dellog-wrap').hidden = true; { const dl = $('#f-dellog'); dl.textContent = 'Remove this diary entry'; dl.dataset.armed = ''; }
     const setRating = (r) => { const sel = $('#f-rating'), v = r ? String(r) : ''; for (const o of [...sel.options]) if (o.dataset.extra) o.remove(); if (v && ![...sel.options].some((o) => o.value === v)) { const o = h('option', { value: v, text: stars(r) }); o.dataset.extra = '1'; sel.append(o); } sel.value = v; };
     setRating(it && it.r);
     set('liked', it && it.liked ? '1' : '');
@@ -502,7 +503,7 @@
       const rv = l.rev || (it.m !== 'tv' ? revOf(it, l) : '');
       const li = h('li', {}, [h('span', { class: 'lh', text: head }), ...(rv ? [h('span', { class: 'lr', text: rv })] : [])]);
       // Tap a watch to put its date, rating and review in the form.
-      { li.tabIndex = 0; li.className = 'pick'; const pick = () => { picked = l; set('date', l.d || ''); set('sn', l.sn || ''); setRating(l.r || (l.sn ? null : it.r)); set('rev', rv); for (const x of logs.children) x.classList.toggle('on', x === li); }; li.addEventListener('click', pick); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); }); }
+      { li.tabIndex = 0; li.className = 'pick'; const pick = () => { picked = l; set('date', l.d || ''); set('sn', l.sn || ''); set('rw', l.rw ? '1' : '0'); $('#dellog-wrap').hidden = $('#f-save').hidden; { const dl = $('#f-dellog'); dl.textContent = 'Remove this diary entry'; dl.dataset.armed = ''; } setRating(l.r || (l.sn ? null : it.r)); set('rev', rv); for (const x of logs.children) x.classList.toggle('on', x === li); }; li.addEventListener('click', pick); li.addEventListener('keydown', (e) => { if (e.key === 'Enter') pick(); }); }
       logs.append(li);
     }
     if (it) for (const x of looseRevs(it).filter((x) => x !== it.rev || (it.logs || []).some((l) => l.rev))) logs.append(h('li', {}, [h('span', { class: 'lh', text: it.m === 'tv' ? 'Whole show' : 'No date' }), h('span', { class: 'lr', text: x })]));
@@ -540,13 +541,14 @@
     if (fv('own')) it.own = true; else if (m === 'book') it.own = false; else delete it.own; opt('val', Math.round((parseFloat(fv('val').replace(/[$,]/g, '')) || 0) * 100) / 100 || null);
     const ls = [...new Set(fv('lists').split(';').map((x) => x.trim()).filter(Boolean))];
     opt('lists', ls.length ? ls : null);
+    { const cp = fv('cp').split(';').map((x) => x.trim()).filter(Boolean); opt('cp', cp.length ? cp : null); }
     const bl = base.get(it.id) && base.get(it.id).lists; opt('kl', bl && bl.length ? bl : null);
     if (m === 'tv' && (fv('epw') || fv('ept'))) it.ep = [parseInt(fv('epw'), 10) || 0, parseInt(fv('ept'), 10) || 0]; else if (m !== 'tv') delete it.ep;
     // A new date on a finished film is a new watch.
     // Every watch or read is its own diary entry with its own date, rating and review. The form edits the entry that
     // matches its date (and season, for TV); a date with no entry yet adds one, which is how a rewatch or reread is logged.
     if (it.s !== 'want') {
-      const d = it.d || '', sn = m === 'tv' ? parseInt(fv('sn'), 10) || 0 : 0, rev = fv('rev');
+      const d = it.d || '', sn = m === 'tv' ? parseInt(fv('sn'), 10) || 0 : 0, rev = fv('rev'), rw = fv('rw');
       const key = (l) => (l.d || '') + '|' + (l.sn || 0), was = picked ? key(picked) : null;
       const logs = (it.logs || []).map((l) => ({ ...l }));
       // An entry that had only one date so far keeps it as its first diary entry.
@@ -558,7 +560,9 @@
       let made = false;
       if (was != null && hit) { hit.d = d; if (sn) hit.sn = sn; else delete hit.sn; }
       if (hit) { if (it.r || !hit.sn) hit.r = it.r; if (rev !== prevRev || hit.rev || was != null) { if (rev) hit.rev = rev; else delete hit.rev; } }
-      else if ((sn || d !== prevDate || !logs.length) && (d || rev || sn)) { hit = { d, r: it.r, rw: !!d && logs.some((l) => (l.sn || 0) === sn && (l.d || '') < d) }; if (sn) hit.sn = sn; if (rev && (rev !== prevRev || !logs.length || sn)) hit.rev = rev; logs.push(hit); made = true; }
+      else if ((sn || d !== prevDate || !logs.length) && (d || rev || sn || rw === '1')) { hit = { d, r: it.r, rw: !!d && logs.some((l) => (l.sn || 0) === sn && (l.d || '') < d) }; if (sn) hit.sn = sn; if (rev && (rev !== prevRev || !logs.length || sn)) hit.rev = rev; logs.push(hit); made = true; }
+      // Rewatch or reread is worked out for a later entry, and can be set by hand, which is how a first entry is marked as one.
+      if (hit && rw) hit.rw = rw === '1';
       if (logs.length) {
         logs.sort((a, b) => ((a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : (a.sn || 0) - (b.sn || 0)));
         const last = logs[logs.length - 1], reviewed = logs.filter((l) => l.rev);
@@ -654,7 +658,7 @@
       const shelf = { done: 'read', doing: 'currently-reading', want: 'to-read' }, slash = (d) => (d || '').replace(/-/g, '/');
       const rows = pool.filter((x) => x.m === 'book' && shelf[x.s] && (queued || x.s !== 'want')).map((it) => {
         const gid = /^b_\d+$/.test(it.id) ? it.id.slice(2) : '';
-        return [gid, it.t, it.c || '', it.r || 0, it.pages || '', it.y || '', it.s === 'done' ? slash(fullDate(it.d)) : '', slash(fullDate(it.added || it.d)), shelf[it.s], shelf[it.s], mainRev(it), it.s === 'done' ? Math.max(1, (it.logs || []).length) : 0, it.own ? 1 : 0];
+        return [gid, it.t, it.c || '', it.r || 0, it.pages || '', it.y || '', it.s === 'done' ? slash(fullDate(it.d)) : '', slash(fullDate(it.added || it.d)), shelf[it.s], shelf[it.s], mainRev(it), it.s === 'done' ? Math.max(1, (it.logs || []).length) : 0, it.own ? 1 + (it.cp || []).length : 0];
       });
       return { head, rows, name: 'goodreads-import' };
     }
@@ -750,6 +754,26 @@
     $('#f-date').addEventListener('input', (ev) => ev.target.setCustomValidity(''));
     $('#dlg-item').addEventListener('close', () => { editing = null; });
     $('#item-form').addEventListener('submit', saveForm);
+    // Remove one diary entry (a single watch or read) and leave the rest of the item alone. Asks twice.
+    $('#f-dellog').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (!editing || !picked) return;
+      if (!btn.dataset.armed) { btn.dataset.armed = '1'; btn.textContent = 'Tap again to remove this entry'; return; }
+      const key = (l) => (l.d || '') + '|' + (l.sn || 0), was = key(picked);
+      const it = clean(editing);
+      // A film saved before reviews were kept per watch: put its one review on its latest watch first, so it leaves with that watch only.
+      if (it.m === 'film' && !it.rv && it.rev && (it.logs || []).length && !it.logs.some((l) => l.rev)) it.logs[it.logs.length - 1].rev = it.rev;
+      let gone = false;
+      const logs = (it.logs || []).filter((l) => (gone || key(l) !== was ? true : ((gone = true), false)));
+      const last = logs[logs.length - 1], reviewed = logs.filter((l) => l.rev);
+      if (logs.length) it.logs = logs; else delete it.logs;
+      if (last && last.d) it.d = last.d; else delete it.d;
+      if (it.m !== 'tv') { if (last && last.r) it.r = last.r; if (reviewed.length) it.rev = reviewed[reviewed.length - 1].rev; else delete it.rev; }
+      it.rv = 1;
+      const bl = base.get(it.id) && base.get(it.id).lists; if (bl && bl.length) it.kl = bl;
+      $('#dlg-item').close(); editing = null; picked = null;
+      persist(it);
+    });
     $('#f-delete').addEventListener('click', (e) => {
       const b = e.currentTarget;
       if (!editing) return;
