@@ -616,7 +616,7 @@
  {
   "added": "2026-12-26",
   "c": "Jesse Eisenberg",
-  "d": "2026-12-25",
+  "d": "2026-12-29",
   "id": "f_thedebut_2026",
   "kl": [
    "2026 top 10"
@@ -629,7 +629,13 @@
    {
     "d": "2026-12-25",
     "r": 4.5,
-    "rw": false
+    "rw": false,
+    "rev": "cmon gimme a little more giamatti"
+   },
+   {
+    "d": "2026-12-29",
+    "r": 4.5,
+    "rw": true
    }
   ],
   "lr": {
@@ -641,7 +647,8 @@
   "src": "letterboxd",
   "t": "The Debut",
   "y": 2026,
-  "rev": "cmon gimme a little more giamatti"
+  "rev": "cmon gimme a little more giamatti",
+  "rv": 1
  },
  {
   "added": "2026-12-28",
