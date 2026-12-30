@@ -874,5 +874,28 @@
   "src": "serializd",
   "t": "Slow Horses",
   "y": 2022
+ },
+ {
+  "src": "manual",
+  "added": "2026-12-29",
+  "id": "f_thedebut_2026_2",
+  "t": "The Debut",
+  "m": "film",
+  "y": 2026,
+  "s": "done",
+  "r": 4.5,
+  "c": "Jesse Eisenberg",
+  "d": "2026-12-29",
+  "rev": "liked it even more on rewatch",
+  "liked": true,
+  "logs": [
+   {
+    "d": "2026-12-29",
+    "r": 4.5,
+    "rw": true,
+    "rev": "liked it even more on rewatch"
+   }
+  ],
+  "rv": 1
  }
 ]
