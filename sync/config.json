@@ -1,0 +1,5 @@
+{
+  "letterboxd": { "enabled": true, "user": "bruceekirk" },
+  "goodreads": { "enabled": true, "userId": "68937842", "shelves": ["read", "currently-reading"], "key": "" },
+  "serializd": { "enabled": true, "user": "bruceekirk", "base": "https://www.serializd.com/api" }
+}

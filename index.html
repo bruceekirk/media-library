@@ -134,6 +134,12 @@ label.f input, label.f select, label.f textarea { font-size: 14px; color: var(--
 label.f textarea { min-height: 76px; resize: vertical; }
 .logs { font-size: 12px; color: var(--muted); margin: 0; padding: 0; list-style: none; max-height: 220px; overflow: auto; font-variant-numeric: tabular-nums; }
 .logs li { padding: 4px 6px; border-radius: 4px; }
+.up-list { max-height: 46vh; }
+.up-row { display: flex; gap: 8px; align-items: flex-start; padding: 6px 2px; border-top: 1px solid var(--line); cursor: pointer; }
+.up-row input { margin-top: 2px; flex: none; }
+.logs.up-list .up-row .lh { white-space: normal; }
+.up-row > span { min-width: 0; }
+#up-status { white-space: pre-wrap; }
 .dt { display: flex; gap: 6px; }
 .dt #f-date { flex: 1; min-width: 0; }
 .dt #f-datepick { width: 44px; flex: none; padding-left: 6px; padding-right: 2px; color: transparent; }
@@ -212,6 +218,7 @@ label.f textarea { min-height: 76px; resize: vertical; }
     <div class="actions">
       <span class="sync" id="sync" data-s="connecting">Connecting…</span>
       <button class="btn" id="btn-signin" type="button">Sign in</button>
+      <button class="btn" id="btn-update" type="button" hidden>Update</button>
       <button class="btn" id="btn-import" type="button" hidden>Import / export</button>
       <button class="btn primary" id="btn-add" type="button" hidden>Add entry</button>
     </div>
@@ -318,6 +325,19 @@ label.f textarea { min-height: 76px; resize: vertical; }
   </form>
 </dialog>
 
+<dialog id="dlg-update" aria-labelledby="up-title">
+  <div class="dlg">
+    <h2 id="up-title">Update the diary</h2>
+    <p class="note">Pulls your recent activity from Letterboxd, Goodreads and Serializd and offers what the diary does not have yet. Nothing is added until you confirm.</p>
+    <pre id="up-status"></pre>
+    <div class="logs up-list" id="up-list"></div>
+    <div class="foot">
+      <button class="btn primary" type="button" id="up-apply" hidden>Add to the diary</button>
+      <button class="btn" type="button" id="up-close">Close</button>
+    </div>
+  </div>
+</dialog>
+
 <dialog id="dlg-import" aria-labelledby="imp-title">
   <div class="dlg">
     <h2 id="imp-title">Import and export</h2>
@@ -342,6 +362,6 @@ label.f textarea { min-height: 76px; resize: vertical; }
 </dialog>
 
 <script src="importers.js?v=28136115"></script>
-<script src="app.js?v=77402126"></script>
+<script src="app.js?v=203e3ace"></script>
 </body>
 </html>

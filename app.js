@@ -852,7 +852,7 @@
   function setMode(edit) {
     readonly = !edit;
     db = edit ? ghStore : null;
-    $('#btn-add').hidden = !edit; $('#btn-import').hidden = !edit;
+    $('#btn-add').hidden = !edit; $('#btn-import').hidden = !edit; $('#btn-update').hidden = !edit;
     $('#btn-signin').textContent = edit ? 'Sign out' : 'Sign in';
     setSync(edit ? 'on' : 'local', edit ? 'Signed in · changes save to GitHub' : 'View only');
   }
@@ -885,6 +885,9 @@
       showDialog($('#dlg-signin'));
     });
     $('#si-cancel').addEventListener('click', () => $('#dlg-signin').close());
+    $('#btn-update').addEventListener('click', runUpdate);
+    $('#up-close').addEventListener('click', () => $('#dlg-update').close());
+    $('#up-apply').addEventListener('click', applyUpdate);
     $('#signin-form').addEventListener('submit', async (ev) => {
       ev.preventDefault();
       gh = { owner: $('#si-owner').value.trim(), repo: $('#si-repo').value.trim(), branch: $('#si-branch').value.trim() || 'main', dir: $('#si-dir').value.trim(), token: $('#si-token').value.trim() };
@@ -895,6 +898,162 @@
       $('#dlg-signin').close();
     });
     window.addEventListener('beforeunload', (ev) => { if (ghDirty.size || ghWait) { ev.preventDefault(); ev.returnValue = ''; } });
+  }
+  // ---------- updates from Letterboxd, Goodreads and Serializd ----------
+  // A GitHub Action in this repository (.github/workflows/sync.yml) fetches the three services and keeps what it finds in
+  // sync/feed.json. Update starts that Action, waits for it, then offers the entries the diary does not have yet.
+  const SRCNAME = { letterboxd: 'Letterboxd', goodreads: 'Goodreads', serializd: 'Serializd' };
+  const feedPath = () => (gh.dir ? gh.dir.replace(/^\/+|\/+$/g, '') + '/' : '') + 'sync/feed.json';
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const lkey = (l) => (l.d || '') + '|' + (l.sn || 0);
+  const surname = (c) => I.norm(String(c || '').split(/[,&]| and /)[0].trim().split(/\s+/).pop() || '');
+  function feedTarget(e, pool) {
+    if (e.m === 'film') return pool.get(I.makeId('film', e.t, e.y)) || null;
+    if (e.m === 'tv') return pool.get(I.makeId('tv', e.t)) || null;
+    const byId = pool.get('b_' + e.gid);
+    if (byId) return byId;
+    // A shelf book entered by hand has no Goodreads number: match it by title, and by author when both sides have one.
+    const n = I.norm(e.t), n0 = I.norm(e.t.split(/[:(]/)[0]), sn = surname(e.c);
+    for (const x of pool.values()) {
+      if (x.m !== 'book' || /^b_\d+$/.test(x.id)) continue;
+      const xn = I.norm(x.t), x0 = I.norm(x.t.split(/[:(]/)[0]);
+      if (!(xn === n || (n0.length >= 4 && (x0 === n0 || xn === n0 || x0 === n)))) continue;
+      if (sn && x.c && !I.norm(x.c).includes(sn)) continue;
+      return x;
+    }
+    return null;
+  }
+  // What one fetched entry would change. Returns { it, what } with the item as it would be saved, or null when the diary already has it.
+  function feedApply(e, cur) {
+    let what = '';
+    const it = cur ? clean(cur) : { id: e.m === 'book' ? 'b_' + e.gid : I.makeId(e.m, e.t, e.y), m: e.m, t: e.t, src: 'manual', added: e.added || today() };
+    if (!cur) { if (e.y) it.y = e.y; if (e.c) it.c = e.c; if (e.pages) it.pages = e.pages; what = 'new title'; }
+    if (e.shelf && e.shelf !== 'read') {
+      if (cur && cur.s !== 'want') return null;
+      it.s = 'doing';
+      return { it, what: cur ? 'now reading' : 'new title, now reading' };
+    }
+    const logs = (it.logs || []).map((l) => ({ ...l }));
+    // An entry that had only one date so far keeps it as its first diary entry.
+    if (!logs.length && cur && cur.s !== 'want' && (cur.d || (cur.rev && cur.m !== 'tv'))) { const l = { d: cur.d || '', r: cur.r }; if (cur.rev && cur.m !== 'tv') l.rev = cur.rev; logs.push(l); }
+    if (it.m === 'film' && !it.rv && it.rev && logs.length && !logs.some((l) => l.rev)) logs[logs.length - 1].rev = it.rev;
+    let hit = logs.find((l) => lkey(l) === lkey(e));
+    // Goodreads holds one read per book. A finished book with no date here is that same read, not a second one.
+    if (!hit && e.m === 'book' && cur && cur.s === 'done' && (!e.d || logs.every((l) => !l.d))) {
+      hit = logs[logs.length - 1];
+      if (!hit) { hit = { d: '', r: cur.r }; logs.push(hit); }
+    }
+    if (hit) {
+      const got = [];
+      if (e.d && !hit.d) { hit.d = e.d; got.push('date'); }
+      if (e.r && !hit.r) { hit.r = e.r; got.push('rating'); }
+      if (e.rev && !hit.rev && !(it.m === 'tv' && it.rev === e.rev)) { hit.rev = e.rev; got.push('review'); }
+      if (e.liked && !it.liked) got.push('like');
+      if (!got.length) return null;
+      what = 'adds ' + got.join(', ');
+    } else {
+      const l = { d: e.d || '', r: e.r || null, rw: e.rw != null ? !!e.rw : !!e.d && logs.some((x) => (x.sn || 0) === (e.sn || 0) && (x.d || '') < e.d) };
+      if (e.sn) l.sn = e.sn;
+      if (e.rev) l.rev = e.rev;
+      logs.push(l);
+      what = what || (l.rw ? (e.m === 'book' ? 'reread' : 'rewatch') : cur && cur.s === 'want' ? 'from your queue' : 'new entry');
+    }
+    logs.sort((a, b) => ((a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : (a.sn || 0) - (b.sn || 0)));
+    const last = logs[logs.length - 1], reviewed = logs.filter((l) => l.rev);
+    it.logs = logs;
+    if (last.d) it.d = last.d;
+    if (it.m === 'tv') {
+      if (!it.s || it.s === 'want') it.s = 'doing';
+      if (!it.r && !e.sn && e.r) it.r = e.r;
+    } else {
+      it.s = 'done';
+      it.r = last.r || it.r || null;
+      if (reviewed.length) it.rev = reviewed[reviewed.length - 1].rev;
+    }
+    if (e.liked) it.liked = true;
+    it.rv = 1;
+    const bl = base.get(it.id) && base.get(it.id).lists; if (bl && bl.length) it.kl = bl;
+    return { it, what };
+  }
+  // Runs a set of fetched entries, oldest first, against the diary. Several entries for one title build on each other.
+  function feedPlan(entries) {
+    const pool = new Map(items.map((x) => [x.id, x])), changed = new Map(), rows = [];
+    const sorted = entries.slice().sort((a, b) => ((a.d || '') < (b.d || '') ? -1 : (a.d || '') > (b.d || '') ? 1 : 0));
+    for (const e of sorted) {
+      if (!e || !e.t || !e.m) continue;
+      const cur = feedTarget(e, pool);
+      const res = feedApply(e, cur);
+      if (!res) continue;
+      pool.set(res.it.id, res.it); changed.set(res.it.id, res.it);
+      rows.push({ e, what: res.what });
+    }
+    return { rows, changed: [...changed.values()] };
+  }
+  let feedRows = [];
+  async function runUpdate() {
+    const status = (t) => { $('#up-status').textContent = t; };
+    const list = $('#up-list'), apply = $('#up-apply');
+    list.replaceChildren(); apply.hidden = true; feedRows = [];
+    showDialog($('#dlg-update'));
+    if (readonly) { status('Sign in first.'); return; }
+    let fresh = false, why = '';
+    status('Asking GitHub to fetch the latest from Letterboxd, Goodreads and Serializd…');
+    try {
+      const t0 = Date.now();
+      const r = await ghApi('/actions/workflows/sync.yml/dispatches', { method: 'POST', body: JSON.stringify({ ref: gh.branch }) });
+      if (!r.ok) throw new Error(r.status === 403 ? 'your token is not allowed to start Actions; give it the "Actions: read and write" permission' : r.status === 404 ? 'GitHub could not find sync.yml, or your token lacks the "Actions: read and write" permission' : 'GitHub answered ' + r.status);
+      let runId = null;
+      try { const j = await r.json(); runId = (j && j.workflow_run_id) || null; } catch (e) { /* older answers have no body */ }
+      for (let i = 0; i < 50 && !fresh; i++) {
+        await wait(i < 4 ? 2500 : 4000);
+        if (!runId) {
+          const lr = await ghApi('/actions/workflows/sync.yml/runs?event=workflow_dispatch&per_page=5&t=' + Date.now(), { cache: 'no-store' });
+          if (lr.ok) { const run = ((await lr.json()).workflow_runs || []).find((x) => Date.parse(x.created_at) >= t0 - 60000); if (run) runId = run.id; }
+          status('Waiting for GitHub to start the fetch…');
+          continue;
+        }
+        const rr = await ghApi('/actions/runs/' + runId + '?t=' + Date.now(), { cache: 'no-store' });
+        if (!rr.ok) continue;
+        const run = await rr.json();
+        status('GitHub is fetching… (' + String(run.status).replace(/_/g, ' ') + ')');
+        if (run.status === 'completed') { if (run.conclusion !== 'success') throw new Error('the fetch run ended as "' + run.conclusion + '"; see the Actions tab of the repository'); fresh = true; }
+      }
+      if (!fresh) throw new Error('GitHub took too long; the run may still finish, so try again in a minute');
+    } catch (e) { why = e && e.message ? e.message : 'unknown error'; }
+    let feed = null;
+    try {
+      const fr = await ghApi('/contents/' + feedPath() + '?ref=' + encodeURIComponent(gh.branch) + '&t=' + Date.now(), { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+      if (fr.ok) feed = JSON.parse(await fr.text());
+    } catch (e) { feed = null; }
+    if (!feed) { status('No fetched updates to show.' + (why ? '\nA fresh fetch could not run: ' + why + '.' : '\nThe fetch has not produced sync/feed.json yet.')); return; }
+    const lines = [fresh ? 'Fetched just now.' : 'A fresh fetch could not run: ' + why + '.\nShowing what the last run found' + (feed.updated ? ' on ' + String(feed.updated).slice(0, 10) : '') + '.'];
+    for (const k of Object.keys(SRCNAME)) {
+      const s = (feed.sources || {})[k];
+      lines.push(SRCNAME[k] + ': ' + (!s ? 'not fetched yet' : s.ok === null ? 'turned off' : s.ok ? 'read ' + s.read + (s.read === 1 ? ' entry' : ' entries') : 'failed (' + (s.error || 'unknown error') + ')' + (s.at ? ', last worked ' + String(s.at).slice(0, 10) : '')));
+    }
+    const plan = feedPlan(feed.entries || []);
+    feedRows = plan.rows;
+    if (!plan.rows.length) { lines.push('', 'Nothing new. The diary already has everything that was fetched.'); status(lines.join('\n')); return; }
+    lines.push('', plan.rows.length + (plan.rows.length === 1 ? ' update' : ' updates') + ' not in the diary yet. Untick any you do not want.');
+    status(lines.join('\n'));
+    const count = () => { const n = [...list.querySelectorAll('input')].filter((x) => x.checked).length; apply.textContent = 'Add ' + n + ' to the diary'; apply.disabled = !n; };
+    plan.rows.slice().reverse().forEach((row, i) => {
+      const e = row.e, idx = plan.rows.length - 1 - i;
+      const box = h('input', { type: 'checkbox', checked: true, 'data-i': idx, onchange: count });
+      const head = [e.d || 'No date', e.t + (e.sn ? ' · season ' + e.sn : '') + (e.m === 'film' && e.y ? ' (' + e.y + ')' : ''), e.r ? stars(e.r) : '', row.what, SRCNAME[e.src] || ''].filter(Boolean).join('   ');
+      list.append(h('label', { class: 'up-row' }, box, h('span', {}, h('span', { class: 'lh', text: head }), e.rev ? h('span', { class: 'lr', text: e.rev }) : null)));
+    });
+    apply.hidden = false; count();
+  }
+  async function applyUpdate() {
+    const apply = $('#up-apply'), picked = [...$('#up-list').querySelectorAll('input')].filter((x) => x.checked).map((x) => feedRows[+x.dataset.i].e);
+    if (!picked.length || readonly) return;
+    apply.disabled = true;
+    const plan = feedPlan(picked);
+    $('#up-status').textContent = 'Saving ' + plan.changed.length + (plan.changed.length === 1 ? ' title…' : ' titles…');
+    await Promise.all(plan.changed.map((it) => persist(it)));
+    $('#up-list').replaceChildren(); apply.hidden = true; feedRows = [];
+    $('#up-status').textContent = 'Added ' + plan.rows.length + (plan.rows.length === 1 ? ' update' : ' updates') + ' to the diary. ' + $('#sync').textContent + '.';
   }
   async function connect() {
     wireSignIn();
