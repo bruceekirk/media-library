@@ -1,0 +1,155 @@
+{
+ "updated": "2026-12-31T05:12:36.126Z",
+ "sources": {
+  "letterboxd": {
+   "ok": true,
+   "at": "2026-12-31T05:12:36.126Z",
+   "read": 10,
+   "fresh": 10
+  },
+  "goodreads": {
+   "ok": false,
+   "tried": "2026-12-31T05:12:36.126Z",
+   "error": "answered 404"
+  },
+  "serializd": {
+   "ok": false,
+   "tried": "2026-12-31T05:12:36.126Z",
+   "error": "answered 403"
+  }
+ },
+ "entries": [
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-review-1665852376",
+   "m": "film",
+   "t": "The Debut",
+   "y": 2026,
+   "d": "2026-12-29",
+   "r": 4.5,
+   "rw": true,
+   "liked": true,
+   "rev": "liked it even more on rewatch",
+   "tmdb": "1391239",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-review-1660168814",
+   "m": "film",
+   "t": "Werwulf",
+   "y": 2026,
+   "d": "2026-12-27",
+   "r": 2,
+   "rw": false,
+   "liked": false,
+   "rev": "eggers unfortunately needs to go to director jail now",
+   "tmdb": "1421903",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659757771",
+   "m": "film",
+   "t": "Doctor Strange in the Multiverse of Madness",
+   "y": 2022,
+   "d": "2022-05-05",
+   "r": 3.5,
+   "rw": false,
+   "liked": false,
+   "tmdb": "453395",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659756203",
+   "m": "film",
+   "t": "X",
+   "y": 2022,
+   "d": "2022-03-17",
+   "r": 4.5,
+   "rw": false,
+   "liked": false,
+   "tmdb": "760104",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659755393",
+   "m": "film",
+   "t": "The Batman",
+   "y": 2022,
+   "d": "2022-03-03",
+   "r": 4.5,
+   "rw": false,
+   "liked": false,
+   "tmdb": "414906",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659754366",
+   "m": "film",
+   "t": "Jackass Forever",
+   "y": 2022,
+   "d": "2022-02-18",
+   "r": 4,
+   "rw": false,
+   "liked": false,
+   "tmdb": "656663",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659753300",
+   "m": "film",
+   "t": "The Tragedy of Macbeth",
+   "y": 2021,
+   "d": "2022-01-18",
+   "r": 4,
+   "rw": false,
+   "liked": false,
+   "tmdb": "591538",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659738627",
+   "m": "film",
+   "t": "Spider-Man: No Way Home",
+   "y": 2021,
+   "d": "2021-12-23",
+   "r": 4,
+   "rw": false,
+   "liked": false,
+   "tmdb": "634649",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659752307",
+   "m": "film",
+   "t": "House of Gucci",
+   "y": 2021,
+   "d": "2021-12-19",
+   "r": 2,
+   "rw": false,
+   "liked": false,
+   "tmdb": "644495",
+   "seen": "2026-12-31T05:12:36.126Z"
+  },
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1659736756",
+   "m": "film",
+   "t": "Eternals",
+   "y": 2021,
+   "d": "2021-11-04",
+   "r": 3,
+   "rw": false,
+   "liked": false,
+   "tmdb": "524434",
+   "seen": "2026-12-31T05:12:36.126Z"
+  }
+ ]
+}
