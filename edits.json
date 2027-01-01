@@ -886,5 +886,171 @@
  {
   "id": "f_thedebut_2026_2",
   "deleted": true
+ },
+ {
+  "id": "f_eternals_2021",
+  "m": "film",
+  "t": "Eternals",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2021,
+  "logs": [
+   {
+    "d": "2021-11-04",
+    "r": 3,
+    "rw": false
+   }
+  ],
+  "d": "2021-11-04",
+  "s": "done",
+  "r": 3,
+  "rv": 1
+ },
+ {
+  "id": "f_houseofgucci_2021",
+  "m": "film",
+  "t": "House of Gucci",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2021,
+  "logs": [
+   {
+    "d": "2021-12-19",
+    "r": 2,
+    "rw": false
+   }
+  ],
+  "d": "2021-12-19",
+  "s": "done",
+  "r": 2,
+  "rv": 1
+ },
+ {
+  "id": "f_spidermannowayhome_2021",
+  "m": "film",
+  "t": "Spider-Man: No Way Home",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2021,
+  "logs": [
+   {
+    "d": "2021-12-23",
+    "r": 4,
+    "rw": false
+   }
+  ],
+  "d": "2021-12-23",
+  "s": "done",
+  "r": 4,
+  "rv": 1
+ },
+ {
+  "id": "f_thetragedyofmacbeth_2021",
+  "m": "film",
+  "t": "The Tragedy of Macbeth",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2021,
+  "logs": [
+   {
+    "d": "2022-01-18",
+    "r": 4,
+    "rw": false
+   }
+  ],
+  "d": "2022-01-18",
+  "s": "done",
+  "r": 4,
+  "rv": 1
+ },
+ {
+  "id": "f_jackassforever_2022",
+  "m": "film",
+  "t": "Jackass Forever",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2022,
+  "logs": [
+   {
+    "d": "2022-02-18",
+    "r": 4,
+    "rw": false
+   }
+  ],
+  "d": "2022-02-18",
+  "s": "done",
+  "r": 4,
+  "rv": 1
+ },
+ {
+  "id": "f_thebatman_2022",
+  "m": "film",
+  "t": "The Batman",
+  "y": 2022,
+  "s": "done",
+  "src": "list",
+  "lists": [
+   "Robert Pattinson"
+  ],
+  "c": "Matt Reeves",
+  "logs": [
+   {
+    "d": "2022-03-03",
+    "r": 4.5,
+    "rw": false
+   }
+  ],
+  "d": "2022-03-03",
+  "r": 4.5,
+  "rv": 1,
+  "kl": [
+   "Robert Pattinson"
+  ]
+ },
+ {
+  "id": "f_x_2022",
+  "m": "film",
+  "t": "X",
+  "y": 2022,
+  "s": "done",
+  "src": "list",
+  "lists": [
+   "A24 horror",
+   "Slashers"
+  ],
+  "c": "Ti West",
+  "logs": [
+   {
+    "d": "2022-03-17",
+    "r": 4.5,
+    "rw": false
+   }
+  ],
+  "d": "2022-03-17",
+  "r": 4.5,
+  "rv": 1,
+  "kl": [
+   "A24 horror",
+   "Slashers"
+  ]
+ },
+ {
+  "id": "f_doctorstrangeinthemultiverseofmadness_2022",
+  "m": "film",
+  "t": "Doctor Strange in the Multiverse of Madness",
+  "src": "manual",
+  "added": "2027-01-01",
+  "y": 2022,
+  "logs": [
+   {
+    "d": "2022-05-05",
+    "r": 3.5,
+    "rw": false
+   }
+  ],
+  "d": "2022-05-05",
+  "s": "done",
+  "r": 3.5,
+  "rv": 1
  }
 ]
