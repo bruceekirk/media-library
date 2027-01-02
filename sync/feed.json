@@ -1,24 +1,37 @@
 {
- "updated": "2026-12-31T05:12:36.126Z",
+ "updated": "2027-01-02T04:14:29.621Z",
  "sources": {
   "letterboxd": {
    "ok": true,
-   "at": "2026-12-31T05:12:36.126Z",
+   "at": "2027-01-02T04:14:29.621Z",
    "read": 10,
-   "fresh": 10
+   "fresh": 1
   },
   "goodreads": {
    "ok": false,
-   "tried": "2026-12-31T05:12:36.126Z",
+   "tried": "2027-01-02T04:14:29.621Z",
    "error": "answered 404"
   },
   "serializd": {
    "ok": false,
-   "tried": "2026-12-31T05:12:36.126Z",
+   "tried": "2027-01-02T04:14:29.621Z",
    "error": "answered 403"
   }
  },
  "entries": [
+  {
+   "src": "letterboxd",
+   "key": "letterboxd-watch-1673545186",
+   "m": "film",
+   "t": "Digger",
+   "y": 2026,
+   "d": "2027-01-01",
+   "r": 5,
+   "rw": true,
+   "liked": true,
+   "tmdb": "1248832",
+   "seen": "2027-01-02T04:14:29.621Z"
+  },
   {
    "src": "letterboxd",
    "key": "letterboxd-review-1665852376",
