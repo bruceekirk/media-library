@@ -1052,5 +1052,58 @@
   "s": "done",
   "r": 3.5,
   "rv": 1
+ },
+ {
+  "id": "f_digger_2026",
+  "m": "film",
+  "t": "Digger",
+  "y": 2026,
+  "src": "letterboxd",
+  "s": "done",
+  "logs": [
+   {
+    "d": "2026-10-03",
+    "r": 5,
+    "rw": false,
+    "rev": "this movie was made in a lab for me"
+   },
+   {
+    "d": "2026-10-06",
+    "r": 5,
+    "rw": true,
+    "rev": "even better on rewatch"
+   },
+   {
+    "d": "2026-10-14",
+    "r": 5,
+    "rw": true,
+    "rev": "perfect film. hopefully can sneak in one more theatrical viewing before it’s gone"
+   },
+   {
+    "d": "2027-01-01",
+    "r": 5,
+    "rw": true
+   }
+  ],
+  "r": 5,
+  "added": "2026-10-04",
+  "liked": true,
+  "d": "2027-01-01",
+  "rev": "perfect film. hopefully can sneak in one more theatrical viewing before it’s gone",
+  "rv": 1,
+  "lists": [
+   "2026 top 10",
+   "All-time favorites",
+   "Five stars and a heart"
+  ],
+  "lr": {
+   "2026 top 10": 1
+  },
+  "c": "Alejandro G. Iñárritu",
+  "kl": [
+   "2026 top 10",
+   "All-time favorites",
+   "Five stars and a heart"
+  ]
  }
 ]
